@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="vocab_data.js"></script>
 <style>
   :root {
     --bg: #F8F7FC; --surface: #FFFFFF; --surface2: #F3EFFA; --border: #E6DFEE;
@@ -108,6 +109,7 @@
   .vocab-row:last-child { border-bottom: none; }
   .vocab-ko { font-size: 15px; font-weight: 800; color: var(--brown); }
   .vocab-tr { font-size: 12px; color: var(--purple); font-weight: 700; margin-top: 2px; }
+  .vocab-tr.tap { color: var(--muted); cursor: pointer; text-decoration: underline; }
 
   .fc-card { border-radius: 22px; padding: 24px 18px; text-align: center; border: 2px solid var(--purple); background: linear-gradient(180deg, #FFF 0%, #F5F3FF 100%); box-shadow: 0 6px 0 var(--purple-soft); margin-bottom: 14px; }
   .fc-native { font-size: 23px; font-weight: 900; color: var(--brown); }
@@ -268,7 +270,7 @@
         <select id="vocabLessonSelect" class="lesson-select" onchange="state.vocabLesson=Number(this.value);renderVocabList();"></select>
         <button class="btn btn-pink btn-sm" style="padding:8px 12px; white-space:nowrap;" onclick="goTab('flashcard')">🃏 QUIZ</button>
       </div>
-      <input id="vocabSearch" placeholder="🔍" oninput="renderVocabList()" style="margin-bottom:10px;">
+      <input id="vocabSearch" placeholder="🔍 어휘 검색" oninput="renderVocabList()" style="margin-bottom:10px;">
       <div id="vocabList"></div>
     </div>
   </section>
@@ -320,7 +322,7 @@
     </div>
   </section>
 
-  <!-- SENTENCE BUILDER TAB (깔끔한 블록 조립 + 부드러운 드래그 순서 변경) -->
+  <!-- SENTENCE BUILDER TAB -->
   <section id="tab-builder" class="hidden">
     <div class="card">
       <div class="lesson-bar"><select id="builderLessonSelect" class="lesson-select" onchange="onBuilderSelectChange(this.value)"></select></div>
@@ -343,7 +345,7 @@
     </div>
   </section>
 
-  <!-- DIALOGUE ORDERING TAB (부드러운 드래그 순서 변경) -->
+  <!-- DIALOGUE ORDERING TAB -->
   <section id="tab-dialogue" class="hidden">
     <div class="card">
       <div class="lesson-bar">
@@ -552,6 +554,16 @@ function toast(msg) { const el = document.getElementById('toast'); el.textConten
 function renderClassSelect() { document.getElementById('regClass').innerHTML = state.classNames.map(c => `<option value="${c}">${c}</option>`).join(''); }
 
 async function init() {
+  // PDF 전체 어휘(vocab_data.js) 자동 병합
+  if (typeof FULL_VOCAB !== 'undefined') {
+    LESSONS.forEach(L => {
+      const existing = new Set(L.vocab.map(v => v[0]));
+      (FULL_VOCAB[L.id] || []).forEach(w => {
+        if (!existing.has(w)) L.vocab.push([w, "", "", "", "", ""]);
+      });
+    });
+  }
+
   const lh = LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
   document.getElementById('regLang').innerHTML = lh;
   document.getElementById('langPicker').innerHTML = lh;
@@ -784,16 +796,31 @@ function triggerCelebration() {
   let f = 0; (function draw(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.4);}); if(++f<140) requestAnimationFrame(draw); else ctx.clearRect(0,0,c.width,c.height); })();
 }
 
-/* ===== VOCAB & FLASHCARD ===== */
-function getTr(v, lang) { return lang==='ko'?v[0]:lang==='zh-CN'?(v[2]||v[1]):lang==='vi'?(v[3]||v[1]):lang==='ja'?(v[4]||v[1]):v[1]; }
+/* ===== VOCAB & FLASHCARD (전체 800+ 어휘 & 모국어 자동 번역) ===== */
+function getTr(v, lang) {
+  if (lang === 'ko') return v[0];
+  const base = lang==='zh-CN'?(v[2]||v[1]):lang==='vi'?(v[3]||v[1]):lang==='ja'?(v[4]||v[1]):v[1];
+  if (base) return base;
+  return expCache[`${lang}:${v[0]}`] || '';
+}
+async function translateVocabItem(ko, elId) {
+  const el = document.getElementById(elId);
+  if (el) el.textContent = '...';
+  const tr = await getLocalizedExp(ko);
+  if (el) { el.textContent = tr; el.classList.remove('tap'); }
+}
 function renderVocabList() {
   document.getElementById('vocabLessonSelect').value = state.vocabLesson;
   const L = LESSONS.find(x => x.id === state.vocabLesson), lang = (state.user && state.user.lang) || 'en';
   const q = (document.getElementById('vocabSearch').value || '').trim().toLowerCase();
   const list = L.vocab.filter(v => !q || v[0].includes(q) || getTr(v, lang).toLowerCase().includes(q));
-  document.getElementById('vocabList').innerHTML = list.map(v => {
+  document.getElementById('vocabList').innerHTML = list.map((v, idx) => {
     const tr = getTr(v, lang), saved = state.flashcards.some(f => f.ko === v[0]);
-    return `<div class="vocab-row"><div><div class="vocab-ko">${v[0]}</div><div class="vocab-tr">${tr}</div></div><div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="toggleStar('${v[0].replace(/'/g,'')}', ${L.id})">${saved?'★':'☆'}</button><button class="btn btn-secondary btn-sm" onclick="speakKo('${v[0].replace(/'/g,'')}')">🔊</button></div></div>`;
+    const safeKo = v[0].replace(/'/g, '');
+    const trHtml = tr
+      ? `<div class="vocab-tr">${tr}</div>`
+      : `<div class="vocab-tr tap" id="vtr_${idx}" onclick="translateVocabItem('${safeKo}','vtr_${idx}')">🌐 번역 보기</div>`;
+    return `<div class="vocab-row"><div><div class="vocab-ko">${v[0]}</div>${trHtml}</div><div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="toggleStar('${safeKo}', ${L.id})">${saved?'★':'☆'}</button><button class="btn btn-secondary btn-sm" onclick="speakKo('${safeKo}')">🔊</button></div></div>`;
   }).join('');
 }
 function toggleStar(ko, lessonId) {
@@ -810,11 +837,17 @@ function initFcQueue() {
   state.fcQueue = base.sort(() => Math.random()-0.5).slice(0, 5);
   state.fcTotal = state.fcQueue.length; state.fcCorrect = 0;
 }
-function renderFlashcardQuiz() {
+async function renderFlashcardQuiz() {
   if (!state.fcQueue.length) initFcQueue();
   document.getElementById('fcProgressTxt').textContent = `${state.fcCorrect}/${state.fcTotal}`;
   const item = state.fcQueue[0], lang = (state.user && state.user.lang) || 'en';
-  document.getElementById('fcNativeWord').textContent = getTr(item.v, lang);
+  const tr = getTr(item.v, lang);
+  const nativeEl = document.getElementById('fcNativeWord');
+  nativeEl.textContent = tr || '...';
+  if (!tr) {
+    const fetched = await getLocalizedExp(item.ko);
+    if (state.fcQueue[0] && state.fcQueue[0].ko === item.ko) nativeEl.textContent = fetched;
+  }
   const ex = item.v[5] || '', ctxEl = document.getElementById('fcContextEx');
   if (ex) { ctxEl.innerHTML = ex.replace(/\(\s*\)/g, '<span class="blank-box" style="min-width:56px;height:24px;"></span>'); ctxEl.classList.remove('hidden'); } else ctxEl.classList.add('hidden');
   const allKo = LESSONS.flatMap(l => l.vocab.map(x => x[0])).filter(k => k !== item.ko);
@@ -900,7 +933,7 @@ function nextQuizQuestion() {
 }
 function resetQuizUI() { document.getElementById('quizResult').classList.add('hidden'); document.getElementById('quizSetup').classList.remove('hidden'); }
 
-/* ===== SENTENCE BUILDER (입체 빈칸 박스 + 부드러운 드래그 순서 변경) ===== */
+/* ===== SENTENCE BUILDER ===== */
 function onBuilderSelectChange(val) { state.builderFilter = val; initBuilderQueue(); renderBuilderPills(); renderSentenceBuilder(); }
 function renderBuilderPills() {
   document.getElementById('builderLessonSelect').value = state.builderFilter.startsWith('L') ? state.builderFilter : 'ALL';
@@ -962,7 +995,7 @@ function checkSentence() {
 }
 function nextSentence() { state.builderIdx++; renderSentenceBuilder(); }
 
-/* ===== DIALOGUE ORDERING (박스 안 부드러운 드래그 순서 변경) ===== */
+/* ===== DIALOGUE ORDERING ===== */
 function loadDialogue() {
   let list = state.dialogueBank.filter(d => Number(d.lesson) === state.dlgLesson);
   if (!list.length) list = state.dialogueBank;
