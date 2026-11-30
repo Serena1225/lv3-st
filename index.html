@@ -10,181 +10,131 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="vocab_data.js"></script>
 <style>
-  :root {
-    --bg: #F8F7FC; --surface: #FFFFFF; --surface2: #F3EFFA; --border: #E6DFEE;
-    --brown: #4A2C2A; --brown-dark: #321C1B;
-    --purple: #8B5CF6; --purple-dark: #6D28D9; --purple-soft: #EDE9FE;
-    --pink: #EC4899; --pink-dark: #BE185D; --pink-soft: #FCE7F3;
-    --text: #3A2221; --muted: #8C7D87; --danger: #EF4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: "Pretendard", "Nunito", -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-  input, select, textarea { font-family: inherit; background: #FFF; color: var(--text); border: 2px solid var(--border); border-radius: 14px; padding: 10px 14px; width: 100%; font-size: 14px; font-weight: 600; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--purple); }
-
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 16px; border-radius: 16px; font-weight: 800; font-size: 14px; transition: transform 0.08s; user-select: none; }
-  .btn:active { transform: translateY(3px); box-shadow: none !important; }
-  .btn-primary { background: var(--purple); color: #FFF; box-shadow: 0 4px 0 var(--purple-dark); }
-  .btn-pink { background: var(--pink); color: #FFF; box-shadow: 0 4px 0 var(--pink-dark); }
-  .btn-brown { background: var(--brown); color: #FFF; box-shadow: 0 4px 0 var(--brown-dark); }
-  .btn-secondary { background: #FFF; color: var(--brown); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
-  .btn-icon { width: 46px; height: 46px; padding: 0; border-radius: 16px; font-size: 20px; background: #FFF; color: var(--brown); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
-  .btn-full { width: 100%; }
-  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 12px; }
-
-  .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 2px solid var(--border); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; }
-  .brand { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(--brown); }
-  .avatar-mini { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--purple); background: #FFF; cursor: pointer; }
-  .lang-select { width: auto; padding: 5px 9px; font-size: 12px; border-radius: 10px; }
-
-  .container { max-width: 680px; width: 100%; margin: 0 auto; padding: 10px 12px 86px; flex: 1; }
-  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 20px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(74,44,42,0.04); }
-  .card-hdr { font-size: 14px; font-weight: 900; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; color: var(--brown); }
-
-  .auth-screen { position: fixed; inset: 0; z-index: 100; background: linear-gradient(155deg, #FDF2F8 0%, #F5F3FF 100%); display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
-  .auth-box { max-width: 400px; width: 100%; background: #FFF; border: 2px solid var(--border); border-radius: 28px; padding: 24px; box-shadow: 0 14px 36px rgba(139,92,246,0.12); }
-  .auth-hero { width: 88px; height: 88px; object-fit: contain; border-radius: 50%; border: 3px solid var(--pink); background: #FFF; margin-bottom: 8px; }
-  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface2); padding: 5px; border-radius: 14px; margin-bottom: 16px; }
-  .auth-tab { padding: 9px; border-radius: 10px; font-weight: 800; font-size: 13px; color: var(--muted); }
-  .auth-tab.active { background: var(--purple); color: #FFF; }
-  .field { margin-bottom: 10px; }
-  .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
-  .avatar-opt { border: 2px solid var(--border); border-radius: 14px; padding: 4px; background: #FFF; display: flex; justify-content: center; }
-  .avatar-opt img { width: 48px; height: 48px; object-fit: contain; }
-  .avatar-opt.selected { border-color: var(--pink); background: var(--pink-soft); transform: scale(1.06); }
-  .auth-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 700; }
-
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: rgba(255,255,255,0.97); border-top: 2px solid var(--border); display: flex; justify-content: space-around; padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
-  .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--muted); padding: 4px 6px; border-radius: 12px; font-weight: 800; min-width: 48px; }
-  .nav-btn.active { color: var(--purple); background: var(--purple-soft); }
-  .nav-icon { font-size: 17px; }
-
-  /* 세력전 (F반 vs G반) UI */
-  .top-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; }
-  .mini-stat { flex: 1; background: var(--surface2); border-radius: 12px; padding: 6px 4px; text-align: center; font-size: 12px; font-weight: 900; color: var(--brown); font-family: "Nunito", sans-serif; }
-  .mini-stat span { color: var(--purple); }
-  .battle-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .battle-title { font-size: 12px; font-weight: 900; color: var(--brown); }
-  .battle-badge { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px; background: var(--purple-soft); color: var(--purple-dark); }
-  .battle-badge.pink { background: var(--pink-soft); color: var(--pink-dark); }
-  .tug-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--surface2); border: 2px solid var(--border); margin-bottom: 6px; }
-  .tug-c1 { background: linear-gradient(90deg, #7C3AED, #A78BFA); transition: width 0.4s ease; }
-  .tug-c2 { background: linear-gradient(90deg, #F472B6, #DB2777); transition: width 0.4s ease; }
-  .battle-sides { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; }
-  .side-tag { padding: 3px 8px; border-radius: 10px; color: var(--brown); }
-  .side-tag.my { background: var(--purple-soft); color: var(--purple-dark); }
-  .side-tag.my.c2 { background: var(--pink-soft); color: var(--pink-dark); }
-
-  .lesson-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .lesson-select { flex: 1; padding: 9px 12px; font-size: 13px; font-weight: 900; color: #FFF; background: var(--purple); border: none; border-radius: 14px; box-shadow: 0 3px 0 var(--purple-dark); cursor: pointer; }
-  .lesson-select option { background: #FFF; color: var(--brown); font-weight: 700; }
-
-  .cat-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .cat-card { background: #FFF; border: 2px solid var(--border); border-bottom-width: 4px; border-radius: 16px; padding: 12px 10px; text-align: left; display: flex; flex-direction: column; gap: 4px; transition: transform 0.08s; }
-  .cat-card:active { transform: translateY(2px); }
-  .cat-card.active { background: var(--purple-soft); border-color: var(--purple); }
-  .cat-card-title { font-size: 13px; font-weight: 900; color: var(--brown); }
-  .cat-card.active .cat-card-title { color: var(--purple-dark); }
-  .cat-card-cnt { font-size: 11px; font-weight: 800; color: var(--muted); }
-  .cat-card.active .cat-card-cnt { color: var(--purple); }
-
-  .g4-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-  .g4-card { background: #FFF; border: 2px solid var(--border); border-bottom-width: 3px; border-radius: 14px; padding: 8px 9px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
-  .g4-card.open { border-color: var(--purple); background: #FAF8FF; }
-  .g4-title { font-size: 12px; font-weight: 900; color: var(--purple-dark); line-height: 1.25; cursor: pointer; }
-  .g4-ko { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.25; cursor: pointer; }
-  .g4-ex { font-size: 11px; font-weight: 700; color: var(--brown); background: var(--surface2); padding: 5px 7px; border-radius: 8px; margin-top: 2px; line-height: 1.35; }
-  .g4-lights { display: flex; justify-content: space-between; align-items: center; padding-top: 4px; border-top: 1px dashed var(--border); }
-  .light-btn { font-size: 12px; padding: 1px 5px; border-radius: 6px; opacity: 0.35; }
-  .light-btn.active { opacity: 1; background: var(--surface2); transform: scale(1.1); }
-
-  .mission-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .mission-card { background: var(--surface2); border: 2px solid var(--border); border-radius: 14px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .mission-card.done { background: var(--purple-soft); border-color: var(--purple); }
-  .m-step { font-size: 9px; font-weight: 900; color: var(--muted); font-family: "Nunito", sans-serif; }
-  .mission-card.done .m-step { color: var(--purple); }
-  .m-icon { font-size: 18px; }
-  .m-name { font-size: 12px; font-weight: 800; color: var(--brown); }
-  .m-badge { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #FFF; color: var(--muted); }
-  .mission-card.done .m-badge { background: var(--purple); color: #FFF; }
-
-  .grape-wrap { display: flex; align-items: center; justify-content: center; gap: 12px; }
-  .cheer-box { display: flex; flex-direction: column; align-items: center; max-width: 120px; }
-  .bubble { background: var(--pink-soft); border: 2px solid var(--pink); color: var(--brown); padding: 5px 9px; border-radius: 12px; font-size: 11px; font-weight: 800; text-align: center; margin-bottom: 4px; }
-  .cheer-img { width: 64px; height: 64px; object-fit: contain; }
-
-  .vocab-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
-  .vocab-row:last-child { border-bottom: none; }
-  .vocab-ko { font-size: 15px; font-weight: 800; color: var(--brown); }
-  .vocab-tr { font-size: 12px; color: var(--purple); font-weight: 700; margin-top: 2px; }
-  .vocab-tr.tap { color: var(--muted); cursor: pointer; text-decoration: underline; }
-
-  .fc-card { border-radius: 22px; padding: 24px 18px; text-align: center; border: 2px solid var(--purple); background: linear-gradient(180deg, #FFF 0%, #F5F3FF 100%); box-shadow: 0 6px 0 var(--purple-soft); margin-bottom: 14px; }
-  .fc-native { font-size: 23px; font-weight: 900; color: var(--brown); }
-
-  .duo-prompt { background: var(--surface2); border: 2px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-  .duo-tag { font-size: 11px; font-weight: 900; color: var(--pink); margin-bottom: 5px; display: inline-block; }
-  .duo-text { font-size: 16px; font-weight: 800; color: var(--brown); line-height: 1.6; white-space: pre-line; }
-  .blank-box { display: inline-flex; align-items: center; justify-content: center; min-width: 82px; height: 30px; margin: 0 5px; padding: 0 10px; vertical-align: middle; background: #FFFFFF; border: 2px solid var(--purple); border-bottom-width: 4px; border-radius: 10px; box-shadow: inset 0 2px 4px rgba(139, 92, 246, 0.12); }
-
-  .answer-zone { min-height: 64px; border: 2px dashed var(--purple); border-radius: 16px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; background: #FFF; touch-action: none; }
-  .chip-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
-  .chip { background: #FFF; border: 2px solid var(--border); border-bottom-width: 4px; padding: 8px 12px; border-radius: 14px; font-size: 14px; font-weight: 800; color: var(--brown); user-select: none; }
-  .chip.selected { background: var(--purple-soft); border-color: var(--purple); color: var(--purple-dark); cursor: grab; }
-  .chip.used { opacity: 0.22; pointer-events: none; }
-  .sortable-ghost { opacity: 0.35; transform: scale(0.95); }
-
-  .chat-stage { background: var(--surface2); border: 2px solid var(--border); border-radius: 20px; padding: 14px; margin-bottom: 14px; min-height: 160px; display: flex; flex-direction: column; gap: 10px; }
-  .chat-row { display: flex; align-items: flex-end; gap: 8px; user-select: none; }
-  .chat-row.right { flex-direction: row-reverse; }
-  .chat-av { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--purple); background: #FFF; flex-shrink: 0; }
-  .chat-row.right .chat-av { border-color: var(--pink); }
-  .chat-bbl { max-width: 78%; padding: 10px 14px; border-radius: 18px; font-size: 14px; font-weight: 700; line-height: 1.45; background: #FFF; border: 2px solid var(--purple); border-bottom-width: 4px; color: var(--brown); cursor: grab; }
-  .chat-row.right .chat-bbl { background: #FFF5FA; border-color: var(--pink); }
-  .chat-row.fixed .chat-bbl { opacity: 0.92; cursor: default; }
-  .chat-bank { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-  .bank-bbl { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: #FFF; border: 2px solid var(--border); border-bottom-width: 4px; font-size: 14px; font-weight: 700; color: var(--brown); cursor: pointer; text-align: left; }
-  .bank-bbl.used { opacity: 0.25; pointer-events: none; }
-  .bank-mini-av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--purple); flex-shrink: 0; }
-  .bank-mini-av.B { border-color: var(--pink); }
-
-  .progress-bar { height: 9px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--pink)); transition: width 0.25s; }
-  .opt-btn { width: 100%; text-align: left; padding: 13px 14px; border-radius: 14px; margin-bottom: 8px; background: #FFF; border: 2px solid var(--border); font-size: 14px; font-weight: 700; color: var(--brown); }
-  .opt-btn.correct { background: var(--purple-soft); border-color: var(--purple); color: var(--purple-dark); }
-  .opt-btn.wrong { background: #FEE2E2; border-color: var(--danger); color: #B91C1C; }
-  .feedback-bar { border-radius: 14px; padding: 13px; margin-top: 12px; font-size: 13px; font-weight: 700; line-height: 1.5; }
-  .feedback-bar.ok { background: var(--purple-soft); border: 2px solid var(--purple); color: var(--purple-dark); }
-  .feedback-bar.no { background: #FEE2E2; border: 2px solid var(--danger); color: #991B1B; }
-
-  .pending-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 12px; font-weight: 700; }
-  .pending-row:last-child { border-bottom: none; }
-
-  .app-footer { text-align: center; padding: 8px 12px 74px; font-size: 11px; color: var(--muted); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .gear-btn { font-size: 15px; color: var(--muted); padding: 2px 5px; }
-  .modal-bg { position: fixed; inset: 0; z-index: 150; background: rgba(59,35,34,0.55); display: none; align-items: center; justify-content: center; padding: 16px; }
-  .modal-bg.open { display: flex; }
-  .modal-card { background: #FFF; border: 2px solid var(--border); border-radius: 24px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; }
-  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 250; background: var(--brown); color: #FFF; padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 800; display: none; }
-  .toast.show { display: block; }
-  .hidden { display: none !important; }
-  .celeb-modal { text-align: center; background: linear-gradient(180deg, #FFF 0%, #FDF2F8 100%); border: 3px solid var(--pink); }
-  .celeb-banner { background: linear-gradient(90deg, var(--purple), var(--pink)); color: #FFF; padding: 12px 18px; border-radius: 16px; font-size: 18px; font-weight: 900; margin: 12px 0; }
-  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 260; }
+  :root{--bg:#F8F7FC;--surface:#FFF;--surface2:#F3EFFA;--border:#E6DFEE;--brown:#4A2C2A;--brown-dark:#321C1B;--purple:#8B5CF6;--purple-dark:#6D28D9;--purple-soft:#EDE9FE;--pink:#EC4899;--pink-dark:#BE185D;--pink-soft:#FCE7F3;--text:#3A2221;--muted:#8C7D87;--danger:#EF4444}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Pretendard","Nunito",-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;background:#FFF;color:var(--text);border:2px solid var(--border);border-radius:14px;padding:10px 14px;width:100%;font-size:14px;font-weight:600}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:16px;font-weight:800;font-size:14px;transition:transform .08s;user-select:none}
+  .btn:active{transform:translateY(3px);box-shadow:none!important}
+  .btn-primary{background:var(--purple);color:#FFF;box-shadow:0 4px 0 var(--purple-dark)}
+  .btn-pink{background:var(--pink);color:#FFF;box-shadow:0 4px 0 var(--pink-dark)}
+  .btn-brown{background:var(--brown);color:#FFF;box-shadow:0 4px 0 var(--brown-dark)}
+  .btn-secondary{background:#FFF;color:var(--brown);border:2px solid var(--border);box-shadow:0 3px 0 var(--border)}
+  .btn-icon{width:46px;height:46px;padding:0;border-radius:16px;font-size:20px;background:#FFF;color:var(--brown);border:2px solid var(--border);box-shadow:0 3px 0 var(--border)}
+  .btn-full{width:100%}.btn-sm{padding:7px 12px;font-size:12px;border-radius:12px}
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:2px solid var(--border);padding:8px 14px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:900;font-size:14px;display:flex;align-items:center;gap:8px;color:var(--brown)}
+  .avatar-mini{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--purple);background:#FFF;cursor:pointer}
+  .lang-select{width:auto;padding:5px 9px;font-size:12px;border-radius:10px}
+  .container{max-width:680px;width:100%;margin:0 auto;padding:10px 12px 86px;flex:1}
+  .card{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(74,44,42,.04)}
+  .card-hdr{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:var(--brown)}
+  .auth-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(155deg,#FDF2F8 0%,#F5F3FF 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+  .auth-box{max-width:400px;width:100%;background:#FFF;border:2px solid var(--border);border-radius:28px;padding:24px;box-shadow:0 14px 36px rgba(139,92,246,.12)}
+  .auth-hero{width:88px;height:88px;object-fit:contain;border-radius:50%;border:3px solid var(--pink);background:#FFF;margin-bottom:8px}
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface2);padding:5px;border-radius:14px;margin-bottom:16px}
+  .auth-tab{padding:9px;border-radius:10px;font-weight:800;font-size:13px;color:var(--muted)}
+  .auth-tab.active{background:var(--purple);color:#FFF}
+  .field{margin-bottom:10px}
+  .avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+  .avatar-opt{border:2px solid var(--border);border-radius:14px;padding:4px;background:#FFF;display:flex;justify-content:center}
+  .avatar-opt img{width:48px;height:48px;object-fit:contain}
+  .avatar-opt.selected{border-color:var(--pink);background:var(--pink-soft);transform:scale(1.06)}
+  .auth-footer{margin-top:18px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.97);border-top:2px solid var(--border);display:flex;justify-content:space-around;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);padding:4px 6px;border-radius:12px;font-weight:800;min-width:48px}
+  .nav-btn.active{color:var(--purple);background:var(--purple-soft)}.nav-icon{font-size:17px}
+  .top-strip{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px}
+  .mini-stat{flex:1;background:var(--surface2);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;font-weight:900;color:var(--brown);font-family:"Nunito",sans-serif}
+  .mini-stat span{color:var(--purple)}
+  .battle-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .battle-title{font-size:12px;font-weight:900;color:var(--brown)}
+  .battle-badge{font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;background:var(--purple-soft);color:var(--purple-dark)}
+  .battle-badge.pink{background:var(--pink-soft);color:var(--pink-dark)}
+  .tug-bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface2);border:2px solid var(--border);margin-bottom:6px}
+  .tug-c1{background:linear-gradient(90deg,#7C3AED,#A78BFA);transition:width .4s ease}
+  .tug-c2{background:linear-gradient(90deg,#F472B6,#DB2777);transition:width .4s ease}
+  .battle-sides{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800}
+  .side-tag{padding:3px 8px;border-radius:10px;color:var(--brown)}
+  .side-tag.my{background:var(--purple-soft);color:var(--purple-dark)}.side-tag.my.c2{background:var(--pink-soft);color:var(--pink-dark)}
+  .lesson-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .lesson-select{flex:1;padding:9px 12px;font-size:13px;font-weight:900;color:#FFF;background:var(--purple);border:none;border-radius:14px;box-shadow:0 3px 0 var(--purple-dark);cursor:pointer}
+  .lesson-select option{background:#FFF;color:var(--brown);font-weight:700}
+  .cat-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .cat-card{background:#FFF;border:2px solid var(--border);border-bottom-width:4px;border-radius:16px;padding:12px 10px;text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .08s}
+  .cat-card:active{transform:translateY(2px)}.cat-card.active{background:var(--purple-soft);border-color:var(--purple)}
+  .cat-card-title{font-size:13px;font-weight:900;color:var(--brown)}.cat-card.active .cat-card-title{color:var(--purple-dark)}
+  .cat-card-cnt{font-size:11px;font-weight:800;color:var(--muted)}.cat-card.active .cat-card-cnt{color:var(--purple)}
+  .g4-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .g4-card{background:#FFF;border:2px solid var(--border);border-bottom-width:3px;border-radius:14px;padding:8px 9px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+  .g4-card.open{border-color:var(--purple);background:#FAF8FF}
+  .g4-title{font-size:12px;font-weight:900;color:var(--purple-dark);line-height:1.25;cursor:pointer}
+  .g4-ko{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.25;cursor:pointer}
+  .g4-ex{font-size:11px;font-weight:700;color:var(--brown);background:var(--surface2);padding:5px 7px;border-radius:8px;margin-top:2px;line-height:1.35}
+  .g4-lights{display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px dashed var(--border)}
+  .light-btn{font-size:12px;padding:1px 5px;border-radius:6px;opacity:.35}.light-btn.active{opacity:1;background:var(--surface2);transform:scale(1.1)}
+  .mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .mission-card{background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .mission-card.done{background:var(--purple-soft);border-color:var(--purple)}
+  .m-step{font-size:9px;font-weight:900;color:var(--muted);font-family:"Nunito",sans-serif}.mission-card.done .m-step{color:var(--purple)}
+  .m-icon{font-size:18px}.m-name{font-size:12px;font-weight:800;color:var(--brown)}
+  .m-badge{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:#FFF;color:var(--muted)}.mission-card.done .m-badge{background:var(--purple);color:#FFF}
+  .grape-wrap{display:flex;align-items:center;justify-content:center;gap:12px}
+  .cheer-box{display:flex;flex-direction:column;align-items:center;max-width:120px}
+  .bubble{background:var(--pink-soft);border:2px solid var(--pink);color:var(--brown);padding:5px 9px;border-radius:12px;font-size:11px;font-weight:800;text-align:center;margin-bottom:4px}
+  .cheer-img{width:64px;height:64px;object-fit:contain}
+  .vocab-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border)}
+  .vocab-row:last-child{border-bottom:none}.vocab-ko{font-size:15px;font-weight:800;color:var(--brown)}
+  .vocab-tr{font-size:12px;color:var(--purple);font-weight:700;margin-top:2px}.vocab-tr.tap{color:var(--muted);cursor:pointer;text-decoration:underline}
+  .fc-card{border-radius:22px;padding:24px 18px;text-align:center;border:2px solid var(--purple);background:linear-gradient(180deg,#FFF 0%,#F5F3FF 100%);box-shadow:0 6px 0 var(--purple-soft);margin-bottom:14px}
+  .fc-native{font-size:23px;font-weight:900;color:var(--brown)}
+  .duo-prompt{background:var(--surface2);border:2px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+  .duo-tag{font-size:11px;font-weight:900;color:var(--pink);margin-bottom:5px;display:inline-block}
+  .duo-text{font-size:16px;font-weight:800;color:var(--brown);line-height:1.6;white-space:pre-line}
+  .blank-box{display:inline-flex;align-items:center;justify-content:center;min-width:82px;height:30px;margin:0 5px;padding:0 10px;vertical-align:middle;background:#FFF;border:2px solid var(--purple);border-bottom-width:4px;border-radius:10px;box-shadow:inset 0 2px 4px rgba(139,92,246,.12)}
+  .answer-zone{min-height:64px;border:2px dashed var(--purple);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:#FFF;touch-action:none}
+  .chip-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+  .chip{background:#FFF;border:2px solid var(--border);border-bottom-width:4px;padding:8px 12px;border-radius:14px;font-size:14px;font-weight:800;color:var(--brown);user-select:none}
+  .chip.selected{background:var(--purple-soft);border-color:var(--purple);color:var(--purple-dark);cursor:grab}.chip.used{opacity:.22;pointer-events:none}
+  .sortable-ghost{opacity:.35;transform:scale(.95)}
+  .chat-stage{background:var(--surface2);border:2px solid var(--border);border-radius:20px;padding:14px;margin-bottom:14px;min-height:160px;display:flex;flex-direction:column;gap:10px}
+  .chat-row{display:flex;align-items:flex-end;gap:8px;user-select:none}.chat-row.right{flex-direction:row-reverse}
+  .chat-av{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--purple);background:#FFF;flex-shrink:0}.chat-row.right .chat-av{border-color:var(--pink)}
+  .chat-bbl{max-width:78%;padding:10px 14px;border-radius:18px;font-size:14px;font-weight:700;line-height:1.45;background:#FFF;border:2px solid var(--purple);border-bottom-width:4px;color:var(--brown);cursor:grab}
+  .chat-row.right .chat-bbl{background:#FFF5FA;border-color:var(--pink)}.chat-row.fixed .chat-bbl{opacity:.92;cursor:default}
+  .chat-bank{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .bank-bbl{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:#FFF;border:2px solid var(--border);border-bottom-width:4px;font-size:14px;font-weight:700;color:var(--brown);cursor:pointer;text-align:left}
+  .bank-bbl.used{opacity:.25;pointer-events:none}
+  .bank-mini-av{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--purple);flex-shrink:0}.bank-mini-av.B{border-color:var(--pink)}
+  .progress-bar{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .25s}
+  .opt-btn{width:100%;text-align:left;padding:13px 14px;border-radius:14px;margin-bottom:8px;background:#FFF;border:2px solid var(--border);font-size:14px;font-weight:700;color:var(--brown)}
+  .opt-btn.correct{background:var(--purple-soft);border-color:var(--purple);color:var(--purple-dark)}.opt-btn.wrong{background:#FEE2E2;border-color:var(--danger);color:#B91C1C}
+  .feedback-bar{border-radius:14px;padding:13px;margin-top:12px;font-size:13px;font-weight:700;line-height:1.5}
+  .feedback-bar.ok{background:var(--purple-soft);border:2px solid var(--purple);color:var(--purple-dark)}.feedback-bar.no{background:#FEE2E2;border:2px solid var(--danger);color:#991B1B}
+  .pending-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;font-weight:700}.pending-row:last-child{border-bottom:none}
+  .app-footer{text-align:center;padding:8px 12px 74px;font-size:11px;color:var(--muted);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+  .gear-btn{font-size:15px;color:var(--muted);padding:2px 5px}
+  .modal-bg{position:fixed;inset:0;z-index:150;background:rgba(59,35,34,.55);display:none;align-items:center;justify-content:center;padding:16px}.modal-bg.open{display:flex}
+  .modal-card{background:#FFF;border:2px solid var(--border);border-radius:24px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:20px}
+  .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:250;background:var(--brown);color:#FFF;padding:9px 16px;border-radius:99px;font-size:12px;font-weight:800;display:none}.toast.show{display:block}
+  .hidden{display:none!important}
+  .celeb-modal{text-align:center;background:linear-gradient(180deg,#FFF 0%,#FDF2F8 100%);border:3px solid var(--pink)}
+  .celeb-banner{background:linear-gradient(90deg,var(--purple),var(--pink));color:#FFF;padding:12px 18px;border-radius:16px;font-size:18px;font-weight:900;margin:12px 0}
+  #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:260}
 </style>
 </head>
 <body>
-
 <canvas id="confettiCanvas"></canvas>
 <div id="toast" class="toast"></div>
 
-<!-- AUTH SCREEN -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div style="text-align:center; margin-bottom:14px;">
+    <div style="text-align:center;margin-bottom:14px;">
       <img src="성균관대_33.jpg" alt="유생" class="auth-hero" id="authHeroImg">
-      <div style="font-size:19px; font-weight:900; color:var(--brown);">성균어학원 한국어학당 3급 학습</div>
+      <div style="font-size:19px;font-weight:900;color:var(--brown);">성균어학원 한국어학당 3급 학습</div>
     </div>
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">LOGIN</button>
@@ -194,13 +144,12 @@
       <div class="field"><input id="loginId" placeholder="ID"></div>
       <div class="field"><input id="loginPw" type="password" placeholder="Password"></div>
       <button type="button" class="btn btn-primary btn-full" onclick="doLogin()">START</button>
-      
     </div>
     <div id="registerForm" class="hidden">
       <div class="field"><input id="regName" placeholder="Name"></div>
       <div class="field"><input id="regId" placeholder="ID"></div>
       <div class="field"><input id="regPw" type="password" placeholder="Password"></div>
-      <div class="field" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <input id="regClass" placeholder="반 입력 (예: F반)">
         <select id="regLang"></select>
       </div>
@@ -214,20 +163,18 @@
   </div>
 </div>
 
-<!-- TOP BAR -->
 <header class="topbar">
   <div class="brand">
     <img id="hdrAvatar" src="성균관대_33.jpg" class="avatar-mini" onclick="openAvatarChange()">
     <span id="hdrUserName">3급</span>
   </div>
-  <div style="display:flex; align-items:center; gap:6px;">
+  <div style="display:flex;align-items:center;gap:6px;">
     <select id="langPicker" class="lang-select" onchange="changeLang(this.value)"></select>
-    <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 9px; font-size:11px;" onclick="logout()">로그아웃</button>
+    <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 9px;font-size:11px;" onclick="logout()">로그아웃</button>
   </div>
 </header>
 
 <main class="container">
-  <!-- HOME TAB -->
   <section id="tab-home">
     <div class="card" style="padding:10px 12px;">
       <div class="top-strip">
@@ -235,25 +182,18 @@
         <div class="mini-stat">🍇 <span id="statGrapes">0/35</span></div>
         <div class="mini-stat">🛡️ <span id="statShields">0</span></div>
       </div>
-
       <div class="battle-hdr">
         <span class="battle-title">⚔️ 세력전 (목표 350🍇)</span>
         <span class="battle-badge" id="battleLeaderBadge">🔥 동점!</span>
       </div>
-      <div class="tug-bar">
-        <div class="tug-c1" id="tugC1" style="width:50%"></div>
-        <div class="tug-c2" id="tugC2" style="width:50%"></div>
-      </div>
-      <div class="battle-sides">
-        <span class="side-tag" id="sideC1">F반 0🍇 (50%)</span>
-        <span class="side-tag c2" id="sideC2">G반 0🍇 (50%)</span>
-      </div>
+      <div class="tug-bar"><div class="tug-c1" id="tugC1" style="width:50%"></div><div class="tug-c2" id="tugC2" style="width:50%"></div></div>
+      <div class="battle-sides"><span class="side-tag" id="sideC1">F반 0🍇 (50%)</span><span class="side-tag c2" id="sideC2">G반 0🍇 (50%)</span></div>
     </div>
 
     <div class="card">
       <div class="lesson-bar">
         <select id="homeLessonSelect" class="lesson-select" onchange="selectTodayLesson(Number(this.value))"></select>
-        <button type="button" class="btn btn-pink btn-sm" style="padding:8px 11px; white-space:nowrap;" onclick="startQuick4Quiz()">⚡ 4문제</button>
+        <button type="button" class="btn btn-pink btn-sm" style="padding:8px 11px;white-space:nowrap;" onclick="startQuick4Quiz()">⚡ 4문제</button>
       </div>
       <div class="g4-grid" id="homeGrammar4"></div>
       <div class="mission-grid">
@@ -264,39 +204,28 @@
     </div>
 
     <div class="card" style="padding:10px 14px;">
-      <div class="card-hdr" style="margin-bottom:4px;">
-        <span>🍇 MY GRAPE (35)</span>
-        <span id="bunchCount" style="font-size:11px; color:var(--pink);">0 BUNCH</span>
-      </div>
+      <div class="card-hdr" style="margin-bottom:4px;"><span>🍇 MY GRAPE (35)</span><span id="bunchCount" style="font-size:11px;color:var(--pink);">0 BUNCH</span></div>
       <div class="grape-wrap">
         <svg id="grapeSvg" viewBox="0 0 240 232" width="152" height="146"></svg>
-        <div class="cheer-box">
-          <div class="bubble" id="cheerMsg">STEP 1→2→3<br>CLEAR = 🍇+1</div>
-          <img src="성균관대_04.jpg" alt="유생" class="cheer-img">
-        </div>
+        <div class="cheer-box"><div class="bubble" id="cheerMsg">STEP 1→2→3<br>CLEAR = 🍇+1</div><img src="성균관대_04.jpg" alt="유생" class="cheer-img"></div>
       </div>
     </div>
   </section>
 
-  <!-- VOCAB TAB -->
   <section id="tab-vocab" class="hidden">
     <div class="card">
       <div class="lesson-bar">
         <select id="vocabLessonSelect" class="lesson-select" onchange="state.vocabLesson=Number(this.value);renderVocabList();"></select>
-        <button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px; white-space:nowrap;" onclick="goTab('flashcard')">🃏 QUIZ</button>
+        <button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px;white-space:nowrap;" onclick="goTab('flashcard')">🃏 QUIZ</button>
       </div>
       <input id="vocabSearch" placeholder="🔍 어휘 검색" oninput="renderVocabList()" style="margin-bottom:10px;">
       <div id="vocabList"></div>
     </div>
   </section>
 
-  <!-- FLASHCARD QUIZ TAB -->
   <section id="tab-flashcard" class="hidden">
     <div class="card">
-      <div class="card-hdr">
-        <span>🃏 VOCAB (<span id="fcProgressTxt">0/5</span>)</span>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="goTab('vocab')">★ LIST</button>
-      </div>
+      <div class="card-hdr"><span>🃏 VOCAB (<span id="fcProgressTxt">0/5</span>)</span><button type="button" class="btn btn-secondary btn-sm" onclick="goTab('vocab')">★ LIST</button></div>
       <div class="fc-card"><div class="fc-native" id="fcNativeWord"></div></div>
       <div id="fcOptions"></div>
       <div id="fcFeedback" class="feedback-bar hidden"></div>
@@ -304,23 +233,16 @@
     </div>
   </section>
 
-  <!-- GRAMMAR QUIZ TAB -->
   <section id="tab-quiz" class="hidden">
-    <div id="quizSetup">
-      <div class="card">
-        <div class="lesson-bar">
-          <select id="quizLessonSelect" class="lesson-select" onchange="onQuizSelectChange(this.value)"></select>
-          <button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px; white-space:nowrap;" onclick="startQuiz()">START</button>
-        </div>
-        <div class="card-hdr" style="margin-top:4px;"><span>🔥 집중 문법 카드</span></div>
-        <div class="cat-card-grid" id="focusCatCards"></div>
-      </div>
-    </div>
+    <div id="quizSetup"><div class="card">
+      <div class="lesson-bar"><select id="quizLessonSelect" class="lesson-select" onchange="onQuizSelectChange(this.value)"></select><button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px;white-space:nowrap;" onclick="startQuiz()">START</button></div>
+      <div class="card-hdr" style="margin-top:4px;"><span>🔥 집중 문법 카드</span></div>
+      <div class="cat-card-grid" id="focusCatCards"></div>
+    </div></div>
     <div id="quizActive" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); font-weight:800; margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">
         <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="resetQuizUI()">← 목록</button>
-        <span id="quizSectionTag" style="color:var(--purple);">1과</span>
-        <span id="quizCounter">1 / 5</span>
+        <span id="quizSectionTag" style="color:var(--purple);">1과</span><span id="quizCounter">1 / 5</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
       <div id="quizPassage" class="duo-prompt hidden"><div class="duo-text" id="quizPassageText" style="font-size:14px;"></div></div>
@@ -330,70 +252,51 @@
       <button type="button" id="quizNextBtn" class="btn btn-primary btn-full hidden" style="margin-top:12px;" onclick="nextQuizQuestion()">NEXT →</button>
     </div>
     <div id="quizResult" class="card hidden" style="text-align:center;">
-      <img src="성균관대_01_2.jpg" style="width:90px; height:90px; object-fit:contain;">
-      <div style="font-size:22px; font-weight:900; color:var(--purple);" id="resScoreText"></div>
-      <div id="resPassMsg" style="font-size:13px; font-weight:800; margin-top:6px;"></div>
-      <div id="wrongReviewList" style="text-align:left; margin:14px 0;"></div>
+      <img src="성균관대_01_2.jpg" style="width:90px;height:90px;object-fit:contain;">
+      <div style="font-size:22px;font-weight:900;color:var(--purple);" id="resScoreText"></div>
+      <div id="resPassMsg" style="font-size:13px;font-weight:800;margin-top:6px;"></div>
+      <div id="wrongReviewList" style="text-align:left;margin:14px 0;"></div>
       <button type="button" class="btn btn-primary btn-full" onclick="resetQuizUI()">AGAIN</button>
     </div>
   </section>
 
-  <!-- SENTENCE BUILDER TAB -->
   <section id="tab-builder" class="hidden">
     <div id="builderSetup" class="card">
-      <div class="lesson-bar">
-        <select id="builderLessonSelect" class="lesson-select" onchange="onBuilderSelectChange(this.value)"></select>
-        <button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px; white-space:nowrap;" onclick="startBuilder(state.builderFilter)">START</button>
-      </div>
+      <div class="lesson-bar"><select id="builderLessonSelect" class="lesson-select" onchange="onBuilderSelectChange(this.value)"></select><button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px;white-space:nowrap;" onclick="startBuilder(state.builderFilter)">START</button></div>
       <div class="card-hdr" style="margin-top:4px;"><span>🧩 문장 만들기 카드 선택</span></div>
       <div class="cat-card-grid" id="builderCatCards"></div>
     </div>
-
     <div id="builderActive" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 10px;" onclick="showBuilderSetup()">← 카드</button>
-        <span style="font-size:13px; font-weight:900; color:var(--purple);" id="builderCounter">CLEAR 0/3</span>
+        <span style="font-size:13px;font-weight:900;color:var(--purple);" id="builderCounter">CLEAR 0/3</span>
         <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 10px;" onclick="nextSentence()">SKIP →</button>
       </div>
-      <div class="duo-prompt">
-        <span class="duo-tag" id="builderGrammarTag">1과</span>
-        <div class="duo-text" id="builderPromptText"></div>
-      </div>
+      <div class="duo-prompt"><span class="duo-tag" id="builderGrammarTag">1과</span><div class="duo-text" id="builderPromptText"></div></div>
       <div class="answer-zone" id="answerZone"></div>
       <div class="chip-bank" id="chipBank"></div>
-      <div style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-icon" onclick="clearAnswerZone()" title="Reset">↺</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" onclick="checkSentence()">CHECK</button>
-      </div>
+      <div style="display:flex;gap:10px;"><button type="button" class="btn btn-icon" onclick="clearAnswerZone()">↺</button><button type="button" class="btn btn-primary" style="flex:1;" onclick="checkSentence()">CHECK</button></div>
       <div id="builderFeedback" class="feedback-bar hidden"></div>
     </div>
   </section>
 
-  <!-- DIALOGUE ORDERING TAB -->
   <section id="tab-dialogue" class="hidden">
     <div class="card">
       <div class="lesson-bar">
         <select id="dlgLessonSelect" class="lesson-select" onchange="state.dlgLesson=Number(this.value);state.dlgIdx=0;loadDialogue();"></select>
         <button type="button" class="btn btn-secondary btn-sm hidden" id="dlgListenBtn" style="padding:8px 10px;" onclick="playFullDialogue()">🔊</button>
-        <button type="button" class="btn btn-secondary btn-sm" style="padding:8px 11px; white-space:nowrap;" onclick="nextDialogue()">NEXT →</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:8px 11px;white-space:nowrap;" onclick="nextDialogue()">NEXT →</button>
       </div>
       <div class="chat-stage" id="chatStage"></div>
       <div class="chat-bank" id="chatBank"></div>
-      <div style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-icon" onclick="resetDialogueOrder()" title="Reset">↺</button>
-        <button type="button" class="btn btn-pink" style="flex:1;" onclick="checkDialogue()">CHECK</button>
-      </div>
+      <div style="display:flex;gap:10px;"><button type="button" class="btn btn-icon" onclick="resetDialogueOrder()">↺</button><button type="button" class="btn btn-pink" style="flex:1;" onclick="checkDialogue()">CHECK</button></div>
       <div id="dlgFeedback" class="feedback-bar hidden"></div>
     </div>
   </section>
 
-  <footer class="app-footer">
-    <span>Developed and styled by Choi Jeehyun</span>
-    <button type="button" class="gear-btn" onclick="openAdminAuth()">⚙</button>
-  </footer>
+  <footer class="app-footer"><span>Developed and styled by Choi Jeehyun</span><button type="button" class="gear-btn" onclick="openAdminAuth()">⚙</button></footer>
 </main>
 
-<!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="home" onclick="goTab('home')"><span class="nav-icon">🍇</span>홈</button>
   <button type="button" class="nav-btn" data-tab="vocab" onclick="goTab('vocab')"><span class="nav-icon">📖</span>어휘</button>
@@ -403,127 +306,93 @@
   <button type="button" class="nav-btn" data-tab="dialogue" onclick="goTab('dialogue')"><span class="nav-icon">💬</span>대화</button>
 </nav>
 
-<!-- CELEBRATION MODAL -->
-<div id="celebModal" class="modal-bg">
-  <div class="modal-card celeb-modal">
-    <img src="성균관대_01_2.jpg" style="width:120px; height:120px; object-fit:contain;">
-    <div style="font-size:24px; font-weight:900; color:var(--brown); margin-top:6px;">🎉 35 GRAPES! 🎉</div>
-    <div class="celeb-banner">선생님께 보여주세요!</div>
-    <div id="celebUser" style="font-size:15px; font-weight:800; color:var(--purple); margin-bottom:16px;"></div>
-    <button type="button" class="btn btn-primary btn-full" onclick="closeModal('celebModal')">OK</button>
+<div id="celebModal" class="modal-bg"><div class="modal-card celeb-modal">
+  <img src="성균관대_01_2.jpg" style="width:120px;height:120px;object-fit:contain;">
+  <div style="font-size:24px;font-weight:900;color:var(--brown);margin-top:6px;">🎉 35 GRAPES! 🎉</div>
+  <div class="celeb-banner">선생님께 보여주세요!</div>
+  <div id="celebUser" style="font-size:15px;font-weight:800;color:var(--purple);margin-bottom:16px;"></div>
+  <button type="button" class="btn btn-primary btn-full" onclick="closeModal('celebModal')">OK</button>
+</div></div>
+
+<div id="avatarModal" class="modal-bg" onclick="if(event.target===this) closeModal('avatarModal')"><div class="modal-card" style="max-width:380px;">
+  <div class="card-hdr"><span>AVATAR</span></div><div class="avatar-grid" id="changeAvatarGrid"></div>
+  <button type="button" class="btn btn-secondary btn-full" style="margin-top:14px;" onclick="closeModal('avatarModal')">CLOSE</button>
+</div></div>
+
+<div id="adminAuthModal" class="modal-bg" onclick="if(event.target===this) closeModal('adminAuthModal')"><div class="modal-card" style="max-width:320px;">
+  <div class="card-hdr"><span>⚙ ADMIN</span></div><div class="field"><input id="adminPwInput" type="password" placeholder="PIN"></div>
+  <div style="display:flex;gap:8px;"><button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeModal('adminAuthModal')">취소</button><button type="button" class="btn btn-primary" style="flex:1;" onclick="verifyAdmin()">확인</button></div>
+</div></div>
+
+<div id="adminModal" class="modal-bg"><div class="modal-card">
+  <div class="card-hdr"><span>⚙ 관리자 · 실시간 관리</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('adminModal')">✕</button></div>
+  <button type="button" class="btn btn-primary btn-sm btn-full" style="margin-bottom:12px;" onclick="closeModal('adminModal');enterAsTester();">🧪 테스터(학생 화면)로 바로 들어가기</button>
+  <div style="background:#FFFBEB;border:2px solid #FDE68A;padding:12px;border-radius:16px;margin-bottom:12px;">
+    <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px;">📋 가입 승인 대기 목록</div>
+    <div id="pendingUsersList" style="font-size:12px;color:var(--brown);">불러오는 중...</div>
   </div>
-</div>
-
-<!-- AVATAR MODAL -->
-<div id="avatarModal" class="modal-bg" onclick="if(event.target===this) closeModal('avatarModal')">
-  <div class="modal-card" style="max-width:380px;">
-    <div class="card-hdr"><span>AVATAR</span></div>
-    <div class="avatar-grid" id="changeAvatarGrid"></div>
-    <button type="button" class="btn btn-secondary btn-full" style="margin-top:14px;" onclick="closeModal('avatarModal')">CLOSE</button>
-  </div>
-</div>
-
-<!-- ADMIN AUTH -->
-<div id="adminAuthModal" class="modal-bg" onclick="if(event.target===this) closeModal('adminAuthModal')">
-  <div class="modal-card" style="max-width:320px;">
-    <div class="card-hdr"><span>⚙ ADMIN</span></div>
-    <div class="field"><input id="adminPwInput" type="password" placeholder="PIN"></div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeModal('adminAuthModal')">취소</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="verifyAdmin()">확인</button>
-    </div>
-  </div>
-</div>
-
-<!-- ADMIN LIVE MANAGER -->
-<div id="adminModal" class="modal-bg">
-  <div class="modal-card">
-    <div class="card-hdr"><span>⚙ 관리자 · 실시간 관리</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('adminModal')">✕</button></div>
-
-    <button type="button" class="btn btn-primary btn-sm btn-full" style="margin-bottom:12px;" onclick="closeModal('adminModal');enterAsTester();">🧪 테스터(학생 화면)로 바로 들어가기</button>
-
-    <div style="background:#FFFBEB; border:2px solid #FDE68A; padding:12px; border-radius:16px; margin-bottom:12px;">
-      <div style="font-size:12px; font-weight:900; color:#92400E; margin-bottom:6px;">📋 가입 승인 대기 목록</div>
-      <div id="pendingUsersList" style="font-size:12px; color:var(--brown);">불러오는 중...</div>
-    </div>
-
-    <div style="background:var(--surface2); padding:12px; border-radius:16px; margin-bottom:12px;">
-      <div style="font-size:12px; font-weight:900; color:var(--brown); margin-bottom:6px;">🏫 대결 반 이름 설정 (목표 350알)</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px;">
-        <input id="admClass1" placeholder="1반 이름 (예: F반)">
-        <input id="admClass2" placeholder="2반 이름 (예: G반)">
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveClassNames()">☁️ 저장</button>
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-      <div style="background:#FFF5FA; border:2px solid var(--pink-soft); padding:10px; border-radius:16px;">
-        <div style="font-size:12px; font-weight:900; color:var(--pink); margin-bottom:4px;">🔴 어려운 문법 TOP 5</div>
-        <div id="topHardsList" style="font-size:11px; font-weight:700; color:var(--brown);">집계 중...</div>
-      </div>
-      <div style="background:var(--surface2); border:2px solid var(--border); padding:10px; border-radius:16px;">
-        <div style="font-size:12px; font-weight:900; color:var(--purple); margin-bottom:4px;">📊 오답 TOP 5</div>
-        <div id="topWrongsList" style="font-size:11px; font-weight:700; color:var(--brown);">집계 중...</div>
-      </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-      <button type="button" class="btn btn-secondary btn-sm" onclick="adminResetMission()">오늘 미션 초기화</button>
-      <button type="button" class="btn btn-pink btn-sm" onclick="closeModal('adminModal');triggerCelebration();">35알 축하 테스트</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="adminAddGrape(1)">포도알 +1</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="adminAddGrape(-1)">포도알 -1</button>
-    </div>
-
-    <div style="background:var(--surface2); padding:14px; border-radius:16px; margin-bottom:12px;">
-      <div style="font-size:13px; font-weight:900; color:var(--purple); margin-bottom:8px;">1. AI 변형 문제 프롬프트 복사</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
-        <select id="admTargetType"><option value="quiz">문법·읽기 객관식</option><option value="builder">문장 만들기 배열</option><option value="dialogue">대화 순서 배열</option></select>
-        <select id="admCatSelect"><option value="간접화법-평서">간접화법-평서</option><option value="간접화법-의문">간접화법-의문</option><option value="간접화법-명령">간접화법-명령</option><option value="간접화법-청유">간접화법-청유</option><option value="간접화법-축약">간접화법-축약</option><option value="피동사">피동사</option><option value="사동사">사동사</option><option value="더니/았었더니">더니/았었더니</option><option value="대화빈칸">대화빈칸</option></select>
-      </div>
-      <button type="button" class="btn btn-brown btn-sm btn-full" onclick="copyAiPrompt()">📋 AI 프롬프트 복사</button>
-    </div>
-
-    <div style="background:var(--surface2); padding:14px; border-radius:16px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:900; color:var(--pink);">2. JSON 바로 반영 (구글 시트 저장)</span>
-        <span id="admCountInfo" style="font-size:11px; color:var(--muted); font-weight:800;"></span>
-      </div>
-      <textarea id="admJsonInput" rows="4" placeholder="JSON 배열 [...] 을 붙여넣고 아래 버튼을 누르세요"></textarea>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:8px;">
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveToSheet('quiz')">☁️ 문법</button>
-        <button type="button" class="btn btn-brown btn-sm" onclick="saveToSheet('builder')">☁️ 문장</button>
-        <button type="button" class="btn btn-pink btn-sm" onclick="saveToSheet('dialogue')">☁️ 대화</button>
-      </div>
+  <div style="background:var(--surface2);padding:12px;border-radius:16px;margin-bottom:12px;">
+    <div style="font-size:12px;font-weight:900;color:var(--brown);margin-bottom:6px;">🏫 대결 반 이름 설정 (목표 350알)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;">
+      <input id="admClass1" placeholder="1반 (예: F반)"><input id="admClass2" placeholder="2반 (예: G반)">
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveClassNames()">☁️ 저장</button>
     </div>
   </div>
-</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+    <div style="background:#FFF5FA;border:2px solid var(--pink-soft);padding:10px;border-radius:16px;"><div style="font-size:12px;font-weight:900;color:var(--pink);margin-bottom:4px;">🔴 어려운 문법 TOP 5</div><div id="topHardsList" style="font-size:11px;font-weight:700;color:var(--brown);">집계 중...</div></div>
+    <div style="background:var(--surface2);border:2px solid var(--border);padding:10px;border-radius:16px;"><div style="font-size:12px;font-weight:900;color:var(--purple);margin-bottom:4px;">📊 오답 TOP 5</div><div id="topWrongsList" style="font-size:11px;font-weight:700;color:var(--brown);">집계 중...</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+    <button type="button" class="btn btn-secondary btn-sm" onclick="adminResetMission()">오늘 미션 초기화</button>
+    <button type="button" class="btn btn-pink btn-sm" onclick="closeModal('adminModal');triggerCelebration();">35알 축하 테스트</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="adminAddGrape(1)">포도알 +1</button>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="adminAddGrape(-1)">포도알 -1</button>
+  </div>
+  <div style="background:var(--surface2);padding:14px;border-radius:16px;margin-bottom:12px;">
+    <div style="font-size:13px;font-weight:900;color:var(--purple);margin-bottom:8px;">1. AI 변형 문제 프롬프트 복사</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+      <select id="admTargetType"><option value="quiz">문법·읽기 객관식</option><option value="builder">문장 만들기 배열</option><option value="dialogue">대화 순서 배열</option></select>
+      <select id="admCatSelect"><option value="간접화법-평서">간접화법-평서</option><option value="간접화법-의문">간접화법-의문</option><option value="간접화법-명령">간접화법-명령</option><option value="간접화법-청유">간접화법-청유</option><option value="간접화법-축약">간접화법-축약</option><option value="피동사">피동사</option><option value="사동사">사동사</option><option value="더니/았었더니">더니/았었더니</option><option value="대화빈칸">대화빈칸</option></select>
+    </div>
+    <button type="button" class="btn btn-brown btn-sm btn-full" onclick="copyAiPrompt()">📋 AI 프롬프트 복사</button>
+  </div>
+  <div style="background:var(--surface2);padding:14px;border-radius:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:13px;font-weight:900;color:var(--pink);">2. JSON 바로 반영</span><span id="admCountInfo" style="font-size:11px;color:var(--muted);font-weight:800;"></span></div>
+    <textarea id="admJsonInput" rows="4" placeholder="JSON 배열 [...] 붙여넣기"></textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveToSheet('quiz')">☁️ 문법</button>
+      <button type="button" class="btn btn-brown btn-sm" onclick="saveToSheet('builder')">☁️ 문장</button>
+      <button type="button" class="btn btn-pink btn-sm" onclick="saveToSheet('dialogue')">☁️ 대화</button>
+    </div>
+  </div>
+</div></div>
 
 <script>
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbwj1ORQctq6plSpZKCfC8AQheVaG4fekEgcCH-94csQ3Wbm7DdV9f1VtnyUfmYdxM6-Yg/exec';
-const BUNCH_GOAL = 35, BATTLE_GOAL = 350;
-const AVATARS = ['성균관대_33.jpg','성균관대_34.jpg','성균관대_35_2.jpg','성균관대_36_2.jpg','성균관대_37.jpg','성균관대_01_2.jpg','성균관대_02_2.jpg'];
-const LANGUAGES = [{code:'en',label:'English'},{code:'zh-CN',label:'中文'},{code:'ja',label:'日本語'},{code:'vi',label:'Tiếng Việt'},{code:'th',label:'ภาษาไทย'},{code:'mn',label:'Монгол'},{code:'my',label:'မြန်မာ'},{code:'ko',label:'한국어'}];
+const GAS_URL='https://script.google.com/macros/s/AKfycbwj1ORQctq6plSpZKCfC8AQheVaG4fekEgcCH-94csQ3Wbm7DdV9f1VtnyUfmYdxM6-Yg/exec';
+const BUNCH_GOAL=35,BATTLE_GOAL=350;
+const AVATARS=['성균관대_33.jpg','성균관대_34.jpg','성균관대_35_2.jpg','성균관대_36_2.jpg','성균관대_37.jpg','성균관대_01_2.jpg','성균관대_02_2.jpg'];
+const LANGUAGES=[{code:'en',label:'English'},{code:'zh-CN',label:'中文'},{code:'ja',label:'日本語'},{code:'vi',label:'Tiếng Việt'},{code:'th',label:'ภาษาไทย'},{code:'mn',label:'Монгол'},{code:'my',label:'မြန်မာ'},{code:'ko',label:'한국어'}];
 
-const LESSONS = [
-  {id:1,title:"동아리 문화",grammars:[{p:"V+(느)ㄴ다고 / A+다고 하다",ko:"들은 내용 전달",ex:"안나 씨가 경복궁이 멋있다고 했어요."},{p:"V+고 나서",ko:"앞 행동 끝낸 뒤",ex:"수업이 끝나고 나서 동아리 모임에 갈 거예요."},{p:"V+지 그래요?",ko:"상대방에게 권유",ex:"피곤하면 집에 가서 쉬지 그래요?"},{p:"N+에 대해(서)",ko:"말하거나 생각하는 대상",ex:"한국 동아리 문화에 대해서 발표하려고 해요."}],vocab:[]},
-  {id:2,title:"적성과 진로",grammars:[{p:"V/A+(으)ㄹ 뿐(이다)",ko:"오직 그것만 있음",ex:"그냥 글을 쓰는 것을 좋아할 뿐이에요."},{p:"V+아/어 보니까",ko:"경험 후 알게 된 사실",ex:"전공해 보니까 적성에 맞는 것 같아요."},{p:"V/A+냐고 하다/묻다",ko:"질문 간접 전달",ex:"친구가 주말에 뭐 했냐고 물었어요."},{p:"V/A+기를 바라다",ko:"희망·기원",ex:"꼭 대학에 합격하기 바랍니다."}],vocab:[]},
-  {id:3,title:"방 구하기",grammars:[{p:"V+(으)라고 하다",ko:"명령·요청 전달",ex:"엄마가 집에 일찍 오라고 하셨어요."},{p:"V+는 / A+(으)ㄴ 편이다",ko:"완곡한 경향 표현",ex:"기숙사 방이 깨끗한 편이에요."},{p:"V/A+기는 하다",ko:"인정 후 반대·보류",ex:"한국어가 어렵기는 하지만 재미있어요."},{p:"A+아/어 보이다",ko:"겉모습 보고 추측",ex:"오늘 무척 피곤해 보이네요."}],vocab:[]},
-  {id:4,title:"여가 활동",grammars:[{p:"V/A+아서/어서 그런지",ko:"불확실한 원인 추측",ex:"스트레스가 많아서 그런지 입맛이 없어요."},{p:"V/A+거든요",ko:"상대가 모르는 이유 설명",ex:"회사 근처에 살거든요."},{p:"V+자고 하다",ko:"제안·청유 전달",ex:"친구가 주말에 등산을 가자고 했어요."},{p:"V+기만 하다",ko:"오직 그 행동만 함",ex:"주말에는 집에서 자기만 해요."}],vocab:[]},
-  {id:5,title:"음식과 요리",grammars:[{p:"V/A+더니 / -았었더니",ko:"관찰 대조 / 1인칭 결과",ex:"어제는 춥더니 오늘은 따뜻하네요."},{p:"V+는군요 / A+군요",ko:"새로 알게 된 사실 감탄",ex:"요리를 정말 잘하는군요!"},{p:"V/A+거든",ko:"조건 가정 (+명령/청유)",ex:"도착하거든 바로 전화하세요."},{p:"V+아/어 놓다",ko:"미리 준비·상태 유지",ex:"재료를 미리 썰어 놓으세요."}],vocab:[]},
-  {id:6,title:"쇼핑",grammars:[{p:"V+느라고",ko:"부정적 결과의 원인",ex:"발표 준비하느라고 잠을 못 잤어요."},{p:"V/A+(으)ㄹ 리가 없다",ko:"가능성 전혀 없음",ex:"성민 씨가 치마를 살 리가 없어요."},{p:"N+와/과 달리",ko:"앞 명사와 비교·대조",ex:"일본은 한국과 달리 교통비가 비싼 편이에요."},{p:"V/A+아도/어도",ko:"가정·양보",ex:"아무리 바빠도 아침밥은 꼭 먹어요."}],vocab:[]},
-  {id:7,title:"고장과 수리",grammars:[{p:"V/A+(으)ㄹ지도 모르다",ko:"미래 가능성 추측",ex:"수리가 조금 오래 걸릴지도 몰라요."},{p:"피동사 (-이/히/리/기-)",ko:"남의 힘에 의해 당함",ex:"통화할 때 목소리가 잘 안 들려요."},{p:"V+던",ko:"과거 지속·중단 회상",ex:"잘 돌아가던 세탁기가 멈췄어요."},{p:"V/A+(으)ㄹ 텐데",ko:"강한 추측과 뒤 내용 연결",ex:"종일 일해서 피곤할 텐데 일찍 쉬어요."}],vocab:[]},
-  {id:8,title:"날씨와 여행",grammars:[{p:"V+대요/냬요/래요/재요",ko:"간접화법 축약형",ex:"오늘 오후에 비가 온대요."},{p:"V+는데도 / A+(으)ㄴ데도",ko:"앞 상황과 반대 결과",ex:"폭우가 내리는데도 경기를 하고 있어요."},{p:"V+(느)ㄴ다면서요?",ko:"들은 내용 다시 확인",ex:"여행을 자주 간다면서요?"},{p:"N+(이)라도",ko:"차선책 선택",ex:"직항이 없으면 경유하는 표라도 삽시다."}],vocab:[]},
-  {id:9,title:"운동과 건강",grammars:[{p:"V/A+아야/어야",ko:"필수 조건",ex:"음식을 골고루 먹어야 건강해져요."},{p:"V+는 바람에",ko:"예상치 못한 부정 원인",ex:"늦게 일어나는 바람에 지각했어요."},{p:"V+(느)ㄴ다면 / A+다면",ko:"가능성 낮은 가정",ex:"복권에 당첨된다면 세계여행을 가고 싶어요."},{p:"V/A+(으)ㄹ까 봐",ko:"걱정하여 미리 행동",ex:"수업에 늦을까 봐 택시를 탔어요."}],vocab:[]},
-  {id:10,title:"공공기관",grammars:[{p:"V+아/어 있다",ko:"완료된 상태 유지",ex:"박물관 출입문이 닫혀 있었어요."},{p:"V+았던/었던",ko:"완료·단절된 과거 회상",ex:"저번에 대출했던 책을 찾고 있어요."},{p:"V+(으)ㄹ 뻔하다",ko:"일어날 것 같았지만 안 일어남",ex:"늦잠을 자서 비행기를 못 탈 뻔했어요."},{p:"아무+N",ko:"불특정 대상 (+부정)",ex:"아직 아무 계획도 없어요."}],vocab:[]},
-  {id:11,title:"명절과 방문",grammars:[{p:"V/A+잖아요",ko:"상대도 아는 사실 언급",ex:"명절에 고향에 간다고 했잖아요."},{p:"V+는 데",ko:"도움·시간·돈이 듦",ex:"걷는 것이 건강을 지키는 데 좋아요."},{p:"사동사 (-이/히/리/기/우/추-)",ko:"남에게 행동을 시킴",ex:"엄마가 아기를 침대에 눕혔어요."},{p:"N+만에",ko:"다시 일어나기까지의 기간",ex:"일 년 만에 고향에 가요."}],vocab:[]},
-  {id:12,title:"사랑과 결혼",grammars:[{p:"V+는 / A+(으)ㄴ 척하다",ko:"사실 아닌데 꾸밈",ex:"모르는 척하고 지나갔어요."},{p:"V/A+더라고요",ko:"직접 보고 경험한 사실",ex:"전통 결혼식이 정말 멋있더라고요."},{p:"-(으)면 -(으)ㄹ수록",ko:"정도가 더해질수록 심해짐",ex:"만나면 만날수록 좋아졌어요."},{p:"V+는 / A+(으)ㄴ 만큼",ko:"비슷한 정도·수량",ex:"노력한 만큼 좋은 결과가 있을 거예요."}],vocab:[]},
-  {id:13,title:"유행",grammars:[{p:"V+나요? / A+(으)ㄴ가요?",ko:"부드러운 질문",ex:"요즘 한국에서 무슨 노래가 유행인가요?"},{p:"V+아/어지다",ko:"영향 받아 상태 변화",ex:"명륜당은 조선시대에 지어졌어요."},{p:"V+게 하다",ko:"남에게 행동하게 시킴",ex:"아이에게 음식을 골고루 먹게 하세요."},{p:"V+아/어 가지고",ko:"원인·이유 또는 순서",ex:"잠을 못 자 가지고 너무 피곤해요."}],vocab:[]},
-  {id:14,title:"고민과 상담",grammars:[{p:"V/A+듯이",ko:"비슷함을 비유",ex:"피로가 눈 녹듯이 풀리네요."},{p:"V+(으)ㄹ걸 그랬다",ko:"지나간 일 후회",ex:"조금 더 일찍 잘걸 그랬어요."},{p:"V+는 모양이다",ko:"근거 보고 추측",ex:"밖에 비가 오는 모양이에요."},{p:"V/A+(으)ㄹ걸(요)",ko:"주관적 추측",ex:"퇴근 시간이라서 길이 아주 막힐걸요."}],vocab:[]},
-  {id:15,title:"대중문화",grammars:[{p:"V/A+지요",ko:"아는 사실 서술·부드러운 권유",ex:"봄에 피는 꽃이 정말 예쁘지요."},{p:"V+아/어 버리다",ko:"완전히 끝냄·아쉬움",ex:"용돈을 다 써 버렸어요."},{p:"V+도록 하다",ko:"권유·자신의 결심",ex:"다음부터는 지각하지 않도록 하세요."},{p:"N+에 따라서",ko:"기준·조건에 따라 달라짐",ex:"무대 연출에 따라서 분위기가 달라져요."}],vocab:[]},
-  {id:16,title:"문화 차이",grammars:[{p:"V+고 말다",ko:"원치 않던 결과 발생",ex:"긴장해서 결국 실수하고 말았어요."},{p:"V+나 / A+(으)ㄴ가 보다",ko:"상황 보고 짐작",ex:"입이 귀에 걸린 걸 보니 좋은 일이 있나 봐요."},{p:"V+곤 하다",ko:"반복되는 습관",ex:"설날에는 가족들과 윷놀이를 하곤 해요."},{p:"V+는 대로",ko:"똑같이 또는 곧바로",ex:"제가 하는 대로 따라 해 보세요."}],vocab:[]}
+const LESSONS=[
+  {id:1,title:"동아리 문화",grammars:[{p:"V+(느)ㄴ다고 / A+다고 하다",ko:"들은 내용 전달",ex:"안나 씨가 경복궁이 멋있다고 했어요."},{p:"V+고 나서",ko:"앞 행동 끝낸 뒤",ex:"수업이 끝나고 나서 동아리 모임에 갈 거예요."},{p:"V+지 그래요?",ko:"상대방에게 권유",ex:"피곤하면 집에 가서 쉬지 그래요?"},{p:"N+에 대해(서)",ko:"말하거나 생각하는 대상",ex:"한국 동아리 문화에 대해서 발표하려고 해요."}],vocab:["사진 동아리","토론하다","교류하다","공감하다","극복하다","가입하다","참석하다","홍보하다"]},
+  {id:2,title:"적성과 진로",grammars:[{p:"V/A+(으)ㄹ 뿐(이다)",ko:"오직 그것만 있음",ex:"그냥 글을 쓰는 것을 좋아할 뿐이에요."},{p:"V+아/어 보니까",ko:"경험 후 알게 된 사실",ex:"전공해 보니까 적성에 맞는 것 같아요."},{p:"V/A+냐고 하다/묻다",ko:"질문 간접 전달",ex:"친구가 주말에 뭐 했냐고 물었어요."},{p:"V/A+기를 바라다",ko:"희망·기원",ex:"꼭 대학에 합격하기 바랍니다."}],vocab:["적성검사","진로","지원하다","꼼꼼하다","면접","장학금","전공하다"]},
+  {id:3,title:"방 구하기",grammars:[{p:"V+(으)라고 하다",ko:"명령·요청 전달",ex:"엄마가 집에 일찍 오라고 하셨어요."},{p:"V+는 / A+(으)ㄴ 편이다",ko:"완곡한 경향 표현",ex:"기숙사 방이 깨끗한 편이에요."},{p:"V/A+기는 하다",ko:"인정 후 반대·보류",ex:"한국어가 어렵기는 하지만 재미있어요."},{p:"A+아/어 보이다",ko:"겉모습 보고 추측",ex:"오늘 무척 피곤해 보이네요."}],vocab:["기숙사","원룸","월세","보증금","관리비","부동산"]},
+  {id:4,title:"여가 활동",grammars:[{p:"V/A+아서/어서 그런지",ko:"불확실한 원인 추측",ex:"스트레스가 많아서 그런지 입맛이 없어요."},{p:"V/A+거든요",ko:"상대가 모르는 이유 설명",ex:"회사 근처에 살거든요."},{p:"V+자고 하다",ko:"제안·청유 전달",ex:"친구가 주말에 등산을 가자고 했어요."},{p:"V+기만 하다",ko:"오직 그 행동만 함",ex:"주말에는 집에서 자기만 해요."}],vocab:["공연을 관람하다","스트레스가 해소되다","보람을 느끼다","여유롭다","수다를 떨다"]},
+  {id:5,title:"음식과 요리",grammars:[{p:"V/A+더니 / -았었더니",ko:"관찰 대조 / 1인칭 결과",ex:"어제는 춥더니 오늘은 따뜻하네요."},{p:"V+는군요 / A+군요",ko:"새로 알게 된 사실 감탄",ex:"요리를 정말 잘하는군요!"},{p:"V/A+거든",ko:"조건 가정 (+명령/청유)",ex:"도착하거든 바로 전화하세요."},{p:"V+아/어 놓다",ko:"미리 준비·상태 유지",ex:"재료를 미리 썰어 놓으세요."}],vocab:["구이","튀김","달콤하다","매콤하다","손질하다","데치다"]},
+  {id:6,title:"쇼핑",grammars:[{p:"V+느라고",ko:"부정적 결과의 원인",ex:"발표 준비하느라고 잠을 못 잤어요."},{p:"V/A+(으)ㄹ 리가 없다",ko:"가능성 전혀 없음",ex:"성민 씨가 치마를 살 리가 없어요."},{p:"N+와/과 달리",ko:"앞 명사와 비교·대조",ex:"일본은 한국과 달리 교통비가 비싼 편이에요."},{p:"V/A+아도/어도",ko:"가정·양보",ex:"아무리 바빠도 아침밥은 꼭 먹어요."}],vocab:["딱 맞다","꽉 끼다","일시불","할부","교환","반품 처리"]},
+  {id:7,title:"고장과 수리",grammars:[{p:"V/A+(으)ㄹ지도 모르다",ko:"미래 가능성 추측",ex:"수리가 조금 오래 걸릴지도 몰라요."},{p:"피동사 (-이/히/리/기-)",ko:"남의 힘에 의해 당함",ex:"통화할 때 목소리가 잘 안 들려요."},{p:"V+던",ko:"과거 지속·중단 회상",ex:"잘 돌아가던 세탁기가 멈췄어요."},{p:"V/A+(으)ㄹ 텐데",ko:"강한 추측과 뒤 내용 연결",ex:"종일 일해서 피곤할 텐데 일찍 쉬어요."}],vocab:["가전제품","수리 기사","배수가 안 되다","액정이 깨지다","충전이 안 되다"]},
+  {id:8,title:"날씨와 여행",grammars:[{p:"V+대요/냬요/래요/재요",ko:"간접화법 축약형",ex:"오늘 오후에 비가 온대요."},{p:"V+는데도 / A+(으)ㄴ데도",ko:"앞 상황과 반대 결과",ex:"폭우가 내리는데도 경기를 하고 있어요."},{p:"V+(느)ㄴ다면서요?",ko:"들은 내용 다시 확인",ex:"여행을 자주 간다면서요?"},{p:"N+(이)라도",ko:"차선책 선택",ex:"직항이 없으면 경유하는 표라도 삽시다."}],vocab:["폭염","폭설","미세먼지","성수기","연착되다"]},
+  {id:9,title:"운동과 건강",grammars:[{p:"V/A+아야/어야",ko:"필수 조건",ex:"음식을 골고루 먹어야 건강해져요."},{p:"V+는 바람에",ko:"예상치 못한 부정 원인",ex:"늦게 일어나는 바람에 지각했어요."},{p:"V+(느)ㄴ다면 / A+다면",ko:"가능성 낮은 가정",ex:"복권에 당첨된다면 세계여행을 가고 싶어요."},{p:"V/A+(으)ㄹ까 봐",ko:"걱정하여 미리 행동",ex:"수업에 늦을까 봐 택시를 탔어요."}],vocab:["소화불량","불면증","체하다","삐다","건강검진"]},
+  {id:10,title:"공공기관",grammars:[{p:"V+아/어 있다",ko:"완료된 상태 유지",ex:"박물관 출입문이 닫혀 있었어요."},{p:"V+았던/었던",ko:"완료·단절된 과거 회상",ex:"저번에 대출했던 책을 찾고 있어요."},{p:"V+(으)ㄹ 뻔하다",ko:"일어날 것 같았지만 안 일어남",ex:"늦잠을 자서 비행기를 못 탈 뻔했어요."},{p:"아무+N",ko:"불특정 대상 (+부정)",ex:"아직 아무 계획도 없어요."}],vocab:["인터넷뱅킹","노약자석","새치기를 하다","양보하다","비자가 만료되다"]},
+  {id:11,title:"명절과 방문",grammars:[{p:"V/A+잖아요",ko:"상대도 아는 사실 언급",ex:"명절에 고향에 간다고 했잖아요."},{p:"V+는 데",ko:"도움·시간·돈이 듦",ex:"걷는 것이 건강을 지키는 데 좋아요."},{p:"사동사 (-이/히/리/기/우/추-)",ko:"남에게 행동을 시킴",ex:"엄마가 아기를 침대에 눕혔어요."},{p:"N+만에",ko:"다시 일어나기까지의 기간",ex:"일 년 만에 고향에 가요."}],vocab:["설날","추석","세배를 하다","보답하다","혼잡하다"]},
+  {id:12,title:"사랑과 결혼",grammars:[{p:"V+는 / A+(으)ㄴ 척하다",ko:"사실 아닌데 꾸밈",ex:"모르는 척하고 지나갔어요."},{p:"V/A+더라고요",ko:"직접 보고 경험한 사실",ex:"전통 결혼식이 정말 멋있더라고요."},{p:"-(으)면 -(으)ㄹ수록",ko:"정도가 더해질수록 심해짐",ex:"만나면 만날수록 좋아졌어요."},{p:"V+는 / A+(으)ㄴ 만큼",ko:"비슷한 정도·수량",ex:"노력한 만큼 좋은 결과가 있을 거예요."}],vocab:["세련되다","다정하다","고백하다","청첩장","축의금"]},
+  {id:13,title:"유행",grammars:[{p:"V+나요? / A+(으)ㄴ가요?",ko:"부드러운 질문",ex:"요즘 한국에서 무슨 노래가 유행인가요?"},{p:"V+아/어지다",ko:"영향 받아 상태 변화",ex:"명륜당은 조선시대에 지어졌어요."},{p:"V+게 하다",ko:"남에게 행동하게 시킴",ex:"아이에게 음식을 골고루 먹게 하세요."},{p:"V+아/어 가지고",ko:"원인·이유 또는 순서",ex:"잠을 못 자 가지고 너무 피곤해요."}],vocab:["유행어","염색하다","만족스럽다","감동적이다","연출하다"]},
+  {id:14,title:"고민과 상담",grammars:[{p:"V/A+듯이",ko:"비슷함을 비유",ex:"피로가 눈 녹듯이 풀리네요."},{p:"V+(으)ㄹ걸 그랬다",ko:"지나간 일 후회",ex:"조금 더 일찍 잘걸 그랬어요."},{p:"V+는 모양이다",ko:"근거 보고 추측",ex:"밖에 비가 오는 모양이에요."},{p:"V/A+(으)ㄹ걸(요)",ko:"주관적 추측",ex:"퇴근 시간이라서 길이 아주 막힐걸요."}],vocab:["상담센터","속상하다","예민하다","망설이다","용기를 내다"]},
+  {id:15,title:"대중문화",grammars:[{p:"V/A+지요",ko:"아는 사실 서술·부드러운 권유",ex:"봄에 피는 꽃이 정말 예쁘지요."},{p:"V+아/어 버리다",ko:"완전히 끝냄·아쉬움",ex:"용돈을 다 써 버렸어요."},{p:"V+도록 하다",ko:"권유·자신의 결심",ex:"다음부터는 지각하지 않도록 하세요."},{p:"N+에 따라서",ko:"기준·조건에 따라 달라짐",ex:"무대 연출에 따라서 분위기가 달라져요."}],vocab:["역사 드라마","긴장감이 있다","통쾌하다","화려하다","관람객"]},
+  {id:16,title:"문화 차이",grammars:[{p:"V+고 말다",ko:"원치 않던 결과 발생",ex:"긴장해서 결국 실수하고 말았어요."},{p:"V+나 / A+(으)ㄴ가 보다",ko:"상황 보고 짐작",ex:"입이 귀에 걸린 걸 보니 좋은 일이 있나 봐요."},{p:"V+곤 하다",ko:"반복되는 습관",ex:"설날에는 가족들과 윷놀이를 하곤 해요."},{p:"V+는 대로",ko:"똑같이 또는 곧바로",ex:"제가 하는 대로 따라 해 보세요."}],vocab:["손이 크다","발이 넓다","눈이 높다","편견","인심"]}
 ];
 
-const DEFAULT_QUIZ = [
+const DEFAULT_QUIZ=[
   {lesson:1,category:"간접화법-평서",question:"가: 지훈 씨가 오늘 모임에 온대요?\n나: 아니요, 감기에 걸려서 집에서 (   ) 했어요.",options:["쉰다고","쉬다고","쉬는다고","쉬라고"],answer:0,explanation:"받침 없는 동사 '쉬다'의 평서문 간접화법은 '-ㄴ다고 하다'입니다."},
   {lesson:2,category:"간접화법-의문",question:"면접관이 저에게 이 회사에 왜 (   ) 물었어요.",options:["지원했냐고","지원했다고","지원하라고","지원하자고"],answer:0,explanation:"과거 질문 간접화법은 '-았/었냐고 묻다'를 씁니다."},
   {lesson:3,category:"간접화법-명령",question:"의사 선생님께서 저에게 찬물을 많이 (   ) 하셨어요.",options:["마시지 말라고","마시지 마라고","마시지 않으라고","마시지 말자고"],answer:0,explanation:"부정 명령 간접화법은 '-지 말라고 하다'입니다."},
@@ -531,658 +400,472 @@ const DEFAULT_QUIZ = [
   {lesson:8,category:"간접화법-축약",question:"가: 내일 등산 모임에 다들 온대요?\n나: 아니요, 비가 올 것 같아서 다음 주로 (   ).",options:["미루재요","미루냬요","미루대요","미루래요"],answer:0,explanation:"'-자고 해요'의 축약형은 '-재요'입니다."},
   {lesson:11,category:"사동사",question:"추운 날에는 아이에게 두꺼운 외투를 꼭 (   ).",options:["입히세요","입으세요","입기세요","입이세요"],answer:0,explanation:"'입다'의 사동사는 '입히다'입니다."}
 ];
-
-const DEFAULT_BUILDER = [
+const DEFAULT_BUILDER=[
   {lesson:1,category:"간접화법-평서",prompt:'(지민 → 수진)\n"다음 주부터 봉사 동아리에 나가요."',tokens:["지민 씨가","수진 씨에게","다음 주부터","봉사 동아리에","나간다고","했어요."],dist:["나가다고","나가는다고","수진 씨가","봉사 동아리를"]},
   {lesson:2,category:"간접화법-의문",prompt:'(선생님 → 학생)\n"적성검사 결과가 마음에 들어요?"',tokens:["선생님께서","학생에게","적성검사 결과가","마음에 드냐고","물으셨어요."],dist:["마음에 든다고","마음에 들으냐고","학생이","적성검사 결과를"]},
   {lesson:7,category:"피동사",prompt:'능동 → 피동 바꾸기\n"경찰이 도둑을 잡았어요."',tokens:["도둑이","경찰에게","잡혔어요."],dist:["도둑을","경찰이","잡았어요.","잡겼어요."]},
   {lesson:8,category:"간접화법-축약",prompt:'(민수 → 나)\n"내일 오후에 눈이 많이 올 거예요."',tokens:["민수 씨가","내일 오후에","눈이 많이","올 거래요."],dist:["온대요.","올 거냬요.","올 거재요.","눈을 많이"]},
   {lesson:11,category:"사동사",prompt:'사동 표현 만들기\n"아이가 우유를 마시다" (어머니가 주었다)',tokens:["어머니께서","아이에게","우유를","먹이셨어요."],dist:["먹히셨어요.","아이가","우유가","마시셨어요."]}
 ];
-
-const DEFAULT_DIALOGUES = [
-  {lesson:1,title:"1과 · 동아리 추천",avA:"성균관대_33.jpg",avB:"성균관대_34.jpg",lines:[
-    {sp:"A",text:"이번 학기에 한국 친구들을 많이 사귀고 싶은데 어떤 동아리가 좋을까요?"},
-    {sp:"B",text:"사진 찍는 걸 좋아하면 사진 동아리에 가입하지 그래요?"},
-    {sp:"A",text:"좋은 생각이에요! 활동은 주로 언제 하나요?"},
-    {sp:"B",text:"회장이 말했는데 매주 토요일에 모여서 출사를 간다고 했어요."},
-    {sp:"A",text:"수업이 끝나고 나서 바로 가입 신청서를 내야겠어요."}
-  ]},
-  {lesson:2,title:"2과 · 적성과 진로 상담",avA:"성균관대_35_2.jpg",avB:"성균관대_36_2.jpg",lines:[
-    {sp:"A",text:"졸업이 다가오는데 아직 진로를 못 정해서 고민이에요."},
-    {sp:"B",text:"학교 상담센터에서 적성검사를 받아 보지 그랬어요?"},
-    {sp:"A",text:"지난주에 받아 보니까 사람들과 소통하는 일이 적성에 맞는 것 같더라고요."},
-    {sp:"B",text:"그럼 마케팅이나 홍보 분야에 지원해 보는 게 어때요?"},
-    {sp:"A",text:"네, 꼭 원하는 회사에 합격하기 바라고 있어요."}
-  ]},
-  {lesson:3,title:"3과 · 방 구하기",avA:"성균관대_37.jpg",avB:"성균관대_33.jpg",lines:[
-    {sp:"A",text:"새로 이사한 원룸은 어때요? 지낼 만해요?"},
-    {sp:"B",text:"월세가 좀 비싸기는 하지만 학교에서 가까워서 편한 편이에요."},
-    {sp:"A",text:"다행이네요! 주변 편의 시설도 잘 되어 있어요?"},
-    {sp:"B",text:"네, 바로 앞에 편의점도 있고 집도 햇볕이 잘 들어서 따뜻해 보여요."}
-  ]}
+const DEFAULT_DIALOGUES=[
+  {lesson:1,title:"1과 · 동아리 추천",avA:"성균관대_33.jpg",avB:"성균관대_34.jpg",lines:[{sp:"A",text:"이번 학기에 한국 친구들을 많이 사귀고 싶은데 어떤 동아리가 좋을까요?"},{sp:"B",text:"사진 찍는 걸 좋아하면 사진 동아리에 가입하지 그래요?"},{sp:"A",text:"좋은 생각이에요! 활동은 주로 언제 하나요?"},{sp:"B",text:"회장이 말했는데 매주 토요일에 모여서 출사를 간다고 했어요."},{sp:"A",text:"수업이 끝나고 나서 바로 가입 신청서를 내야겠어요."}]},
+  {lesson:2,title:"2과 · 적성과 진로 상담",avA:"성균관대_35_2.jpg",avB:"성균관대_36_2.jpg",lines:[{sp:"A",text:"졸업이 다가오는데 아직 진로를 못 정해서 고민이에요."},{sp:"B",text:"학교 상담센터에서 적성검사를 받아 보지 그랬어요?"},{sp:"A",text:"지난주에 받아 보니까 사람들과 소통하는 일이 적성에 맞는 것 같더라고요."},{sp:"B",text:"그럼 마케팅이나 홍보 분야에 지원해 보는 게 어때요?"},{sp:"A",text:"네, 꼭 원하는 회사에 합격하기 바라고 있어요."}]},
+  {lesson:3,title:"3과 · 방 구하기",avA:"성균관대_37.jpg",avB:"성균관대_33.jpg",lines:[{sp:"A",text:"새로 이사한 원룸은 어때요? 지낼 만해요?"},{sp:"B",text:"월세가 좀 비싸기는 하지만 학교에서 가까워서 편한 편이에요."},{sp:"A",text:"다행이네요! 주변 편의 시설도 잘 되어 있어요?"},{sp:"B",text:"네, 바로 앞에 편의점도 있고 집도 햇볕이 잘 들어서 따뜻해 보여요."}]}
 ];
 
-let state = {
-  user: JSON.parse(localStorage.getItem('skku3_user') || 'null'),
-  flashcards: JSON.parse(localStorage.getItem('skku3_fc') || '[]'),
-  confidence: JSON.parse(localStorage.getItem('skku3_conf') || '{}'),
-  classNames: ['F반', 'G반'],
-  quizBank: [...DEFAULT_QUIZ], builderBank: [...DEFAULT_BUILDER], dialogueBank: [...DEFAULT_DIALOGUES],
-  classStats: {}, topWrongs: [], topHards: [], pendingUsers: [],
-  regAvatar: AVATARS[0], todayLesson: 1, vocabLesson: 1, openGIdx: -1,
-  quizFilter: 'L1', builderFilter: 'L1', dlgLesson: 1, dlgIdx: 0,
-  dlgSelected: [], dlgPool: [], builderQueue: [], builderIdx: 0, selectedChips: [],
-  fcQueue: [], fcCorrect: 0, fcTotal: 5, builderCorrect: 0,
-  quizQueue: [], quizIdx: 0, quizCorrect: 0, quizWrongs: []
+let state={
+  user:JSON.parse(localStorage.getItem('skku3_user')||'null'),
+  flashcards:JSON.parse(localStorage.getItem('skku3_fc')||'[]'),
+  confidence:JSON.parse(localStorage.getItem('skku3_conf')||'{}'),
+  classNames:['F반','G반'],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
+  classStats:{},topWrongs:[],topHards:[],pendingUsers:[],
+  regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
+  quizFilter:'L1',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
+  dlgSelected:[],dlgPool:[],builderQueue:[],builderIdx:0,selectedChips:[],
+  fcQueue:[],fcCorrect:0,fcTotal:5,builderCorrect:0,quizQueue:[],quizIdx:0,quizCorrect:0,quizWrongs:[]
 };
-const expCache = JSON.parse(localStorage.getItem('skku3_exp_cache') || '{}');
-let chipSortable = null, chatSortable = null;
+const expCache=JSON.parse(localStorage.getItem('skku3_exp_cache')||'{}');
+let chipSortable=null,chatSortable=null;
 
-function getKstDate() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); }
-function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2500); }
+function getKstDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())}
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
 
-async function init() {
-  if (typeof FULL_VOCAB !== 'undefined') {
-    LESSONS.forEach(L => { L.vocab = (FULL_VOCAB[L.id] || []).map(w => [w]); });
-  }
-  const lh = LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('');
-  document.getElementById('regLang').innerHTML = lh;
-  document.getElementById('langPicker').innerHTML = lh;
-  const lessonOpts = LESSONS.map(l => `<option value="${l.id}">📌 ${l.id}과 · ${l.title}</option>`).join('');
-  const filterOpts = `<option value="ALL">🔥 전체 단원</option>` + LESSONS.map(l => `<option value="L${l.id}">📘 ${l.id}과 · ${l.title}</option>`).join('');
-  document.getElementById('homeLessonSelect').innerHTML = lessonOpts;
-  document.getElementById('vocabLessonSelect').innerHTML = lessonOpts;
-  document.getElementById('dlgLessonSelect').innerHTML = LESSONS.map(l => `<option value="${l.id}">💬 ${l.id}과 · ${l.title}</option>`).join('');
-  document.getElementById('quizLessonSelect').innerHTML = filterOpts;
-  document.getElementById('builderLessonSelect').innerHTML = filterOpts;
-
-  renderAvatarGrid('regAvatarGrid', state.regAvatar, a => { state.regAvatar = a; document.getElementById('authHeroImg').src = a; renderAvatarGrid('regAvatarGrid', a, arguments.callee); });
+async function init(){
+  LESSONS.forEach(L=>{
+    const extra=(typeof FULL_VOCAB!=='undefined'&&FULL_VOCAB[L.id])?FULL_VOCAB[L.id]:[];
+    const merged=[...new Set([...L.vocab,...extra])];
+    L.vocab=merged.map(w=>[w]);
+  });
+  const lh=LANGUAGES.map(l=>`<option value="${l.code}">${l.label}</option>`).join('');
+  document.getElementById('regLang').innerHTML=lh;document.getElementById('langPicker').innerHTML=lh;
+  const lessonOpts=LESSONS.map(l=>`<option value="${l.id}">📌 ${l.id}과 · ${l.title}</option>`).join('');
+  const filterOpts=`<option value="ALL">🔥 전체 단원</option>`+LESSONS.map(l=>`<option value="L${l.id}">📘 ${l.id}과 · ${l.title}</option>`).join('');
+  document.getElementById('homeLessonSelect').innerHTML=lessonOpts;
+  document.getElementById('vocabLessonSelect').innerHTML=lessonOpts;
+  document.getElementById('dlgLessonSelect').innerHTML=LESSONS.map(l=>`<option value="${l.id}">💬 ${l.id}과 · ${l.title}</option>`).join('');
+  document.getElementById('quizLessonSelect').innerHTML=filterOpts;
+  document.getElementById('builderLessonSelect').innerHTML=filterOpts;
+  renderAvatarGrid('regAvatarGrid',state.regAvatar,a=>{state.regAvatar=a;document.getElementById('authHeroImg').src=a;renderAvatarGrid('regAvatarGrid',a,arguments.callee)});
   await loadFromSheet();
-
-  if (state.user) {
+  if(state.user){
     document.getElementById('authScreen').classList.add('hidden');
-    document.getElementById('langPicker').value = state.user.lang || 'ko';
-    state.todayLesson = state.user.todayLesson || 1;
-    state.vocabLesson = state.todayLesson;
-    state.quizFilter = 'L' + state.todayLesson;
-    state.builderFilter = 'L' + state.todayLesson;
-    state.dlgLesson = state.todayLesson;
+    document.getElementById('langPicker').value=state.user.lang||'en';
+    state.todayLesson=state.user.todayLesson||1;state.vocabLesson=state.todayLesson;
+    state.quizFilter='L'+state.todayLesson;state.builderFilter='L'+state.todayLesson;state.dlgLesson=state.todayLesson;
     renderAll();
   }
 }
 
-/* 테스터 즉시 입장 (로그아웃 없이 안전하게 유지) */
-function enterAsTester() {
-  state.user = {
-    id: 'tester', name: '테스터', lang: 'ko', className: state.classNames[0] || 'F반',
-    avatar: AVATARS[0], streak: 3, lastGrapeDate: '', grapes: 12, shields: 1,
-    todayLesson: 1, missionDate: getKstDate(),
-    missions: { vocab: false, quiz: false, builder: false }, isTester: true
-  };
-  localStorage.setItem('skku3_user', JSON.stringify(state.user));
+function enterAsTester(){
+  state.user={id:'tester',name:'테스터',lang:'en',className:state.classNames[0]||'F반',avatar:AVATARS[0],streak:3,lastGrapeDate:'',grapes:12,shields:1,todayLesson:1,missionDate:getKstDate(),missions:{vocab:false,quiz:false,builder:false},isTester:true};
+  localStorage.setItem('skku3_user',JSON.stringify(state.user));
   document.getElementById('authScreen').classList.add('hidden');
-  document.getElementById('langPicker').value = 'ko';
-  renderAll();
-  toast('🧪 테스터 모드로 입장했습니다!');
+  document.getElementById('langPicker').value='en';
+  renderAll();toast('🧪 테스터 모드로 입장했습니다!');
 }
 
-async function loadFromSheet() {
-  try {
-    const res = await fetch(GAS_URL).then(r => r.json());
-    if (res.ok) {
-      if (res.data) {
-        if (Array.isArray(res.data.classNames) && res.data.classNames.length >= 2) state.classNames = res.data.classNames;
-        if (Array.isArray(res.data.quiz) && res.data.quiz.length) state.quizBank = res.data.quiz;
-        if (Array.isArray(res.data.builder) && res.data.builder.length) state.builderBank = res.data.builder;
-        if (Array.isArray(res.data.dialogue) && res.data.dialogue.length) state.dialogueBank = res.data.dialogue;
+async function loadFromSheet(){
+  try{
+    const res=await fetch(GAS_URL).then(r=>r.json());
+    if(res.ok){
+      if(res.data){
+        if(Array.isArray(res.data.classNames)&&res.data.classNames.length>=2)state.classNames=res.data.classNames;
+        if(Array.isArray(res.data.quiz)&&res.data.quiz.length)state.quizBank=res.data.quiz;
+        if(Array.isArray(res.data.builder)&&res.data.builder.length)state.builderBank=res.data.builder;
+        if(Array.isArray(res.data.dialogue)&&res.data.dialogue.length)state.dialogueBank=res.data.dialogue;
       }
-      if (res.classStats) state.classStats = res.classStats;
-      if (Array.isArray(res.topWrongs)) state.topWrongs = res.topWrongs;
-      if (Array.isArray(res.topHards)) state.topHards = res.topHards;
-      if (Array.isArray(res.pendingUsers)) state.pendingUsers = res.pendingUsers;
+      if(res.classStats)state.classStats=res.classStats;
+      if(Array.isArray(res.topWrongs))state.topWrongs=res.topWrongs;
+      if(Array.isArray(res.topHards))state.topHards=res.topHards;
+      if(Array.isArray(res.pendingUsers))state.pendingUsers=res.pendingUsers;
     }
-  } catch (e) {}
+  }catch(e){}
 }
 
-function logStatToSheet(action, id, label) {
-  if (state.user && state.user.isTester) return;
-  fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, id, label }) }).catch(() => {});
+function logStatToSheet(action,id,label){
+  if(state.user&&state.user.isTester)return;
+  fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,id,label})}).catch(()=>{});
 }
 
-async function getLocalizedExp(text) {
-  const lang = (state.user && state.user.lang) || 'en';
-  if (!text || lang === 'ko') return text;
-  const key = `${lang}:${text}`;
-  if (expCache[key]) return expCache[key];
-  try {
-    const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'translate', lang, text }) }).then(r => r.json());
-    if (res.ok && res.translated) { expCache[key] = res.translated; localStorage.setItem('skku3_exp_cache', JSON.stringify(expCache)); return res.translated; }
-  } catch (e) {}
+async function getLocalizedExp(text,forceLang){
+  const lang=forceLang||((state.user&&state.user.lang)||'en');
+  if(!text||lang==='ko')return text;
+  const key=`${lang}:${text}`;
+  if(expCache[key])return expCache[key];
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'translate',lang,text})}).then(r=>r.json());
+    if(res.ok&&res.translated){expCache[key]=res.translated;localStorage.setItem('skku3_exp_cache',JSON.stringify(expCache));return res.translated;}
+  }catch(e){}
   return text;
 }
 
-function renderAvatarGrid(elId, sel, onPick) {
-  const el = document.getElementById(elId);
-  el.innerHTML = AVATARS.map(a => `<button type="button" class="avatar-opt ${a===sel?'selected':''}" data-av="${a}"><img src="${a}"></button>`).join('');
-  el.querySelectorAll('.avatar-opt').forEach(b => b.onclick = () => onPick(b.dataset.av));
+function renderAvatarGrid(elId,sel,onPick){
+  const el=document.getElementById(elId);
+  el.innerHTML=AVATARS.map(a=>`<button type="button" class="avatar-opt ${a===sel?'selected':''}" data-av="${a}"><img src="${a}"></button>`).join('');
+  el.querySelectorAll('.avatar-opt').forEach(b=>b.onclick=()=>onPick(b.dataset.av));
 }
-function openAvatarChange() {
-  if (!state.user) return;
-  renderAvatarGrid('changeAvatarGrid', state.user.avatar || AVATARS[0], a => { state.user.avatar = a; saveUser(); document.getElementById('hdrAvatar').src = a; closeModal('avatarModal'); });
-  openModal('avatarModal');
-}
-function switchAuthTab(m) {
-  document.getElementById('tabLoginBtn').classList.toggle('active', m==='login');
-  document.getElementById('tabRegBtn').classList.toggle('active', m==='register');
-  document.getElementById('loginForm').classList.toggle('hidden', m!=='login');
-  document.getElementById('registerForm').classList.toggle('hidden', m!=='register');
-}
-function saveUser() {
-  if (!state.user) return;
-  localStorage.setItem('skku3_user', JSON.stringify(state.user));
-  if (state.user.isTester) return;
-  fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncUser', id: state.user.id, user: state.user }) }).catch(() => {});
-}
-async function doLogin() {
-  const id = document.getElementById('loginId').value.trim(), pw = document.getElementById('loginPw').value.trim();
-  if (!id || !pw) return toast('ID / Password 확인');
+function openAvatarChange(){if(!state.user)return;renderAvatarGrid('changeAvatarGrid',state.user.avatar||AVATARS[0],a=>{state.user.avatar=a;saveUser();document.getElementById('hdrAvatar').src=a;closeModal('avatarModal')});openModal('avatarModal')}
+function switchAuthTab(m){document.getElementById('tabLoginBtn').classList.toggle('active',m==='login');document.getElementById('tabRegBtn').classList.toggle('active',m==='register');document.getElementById('loginForm').classList.toggle('hidden',m!=='login');document.getElementById('registerForm').classList.toggle('hidden',m!=='register')}
+function saveUser(){if(!state.user)return;localStorage.setItem('skku3_user',JSON.stringify(state.user));if(state.user.isTester)return;fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'syncUser',id:state.user.id,user:state.user})}).catch(()=>{})}
+async function doLogin(){
+  const id=document.getElementById('loginId').value.trim(),pw=document.getElementById('loginPw').value.trim();
+  if(!id||!pw)return toast('ID / Password 확인');
   toast('로그인 중...');
-  try {
-    const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'login', id, password: pw }) }).then(r => r.json());
-    if (!res.ok) return toast(res.error || '로그인 실패');
-    state.user = res.user;
-    localStorage.setItem('skku3_user', JSON.stringify(state.user));
-    document.getElementById('authScreen').classList.add('hidden');
-    document.getElementById('langPicker').value = state.user.lang || 'en';
-    await loadFromSheet();
-    renderAll();
-  } catch (e) { toast('서버 연결 오류'); }
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',id,password:pw})}).then(r=>r.json());
+    if(!res.ok)return toast(res.error||'로그인 실패');
+    state.user=res.user;localStorage.setItem('skku3_user',JSON.stringify(state.user));
+    document.getElementById('authScreen').classList.add('hidden');document.getElementById('langPicker').value=state.user.lang||'en';
+    await loadFromSheet();renderAll();
+  }catch(e){toast('서버 연결 오류')}
 }
-async function doRegister() {
-  const name = document.getElementById('regName').value.trim(), id = document.getElementById('regId').value.trim(), pw = document.getElementById('regPw').value.trim(), lang = document.getElementById('regLang').value;
-  let className = document.getElementById('regClass').value.trim();
-  if (!name || !id || !pw || !className) return toast('이름, ID, 비밀번호, 반을 모두 입력하세요');
-  if (/^[a-zA-Z]$/.test(className)) className = className.toUpperCase() + '반';
-  const newUser = { id, password: pw, name, lang, className, avatar: state.regAvatar, streak: 0, lastGrapeDate: '', grapes: 0, shields: 0, todayLesson: 1, missionDate: '', missions: {vocab:false, quiz:false, builder:false} };
+async function doRegister(){
+  const name=document.getElementById('regName').value.trim(),id=document.getElementById('regId').value.trim(),pw=document.getElementById('regPw').value.trim(),lang=document.getElementById('regLang').value;
+  let className=document.getElementById('regClass').value.trim();
+  if(!name||!id||!pw||!className)return toast('이름, ID, 비밀번호, 반을 모두 입력하세요');
+  if(/^[a-zA-Z]$/.test(className))className=className.toUpperCase()+'반';
+  const newUser={id,password:pw,name,lang,className,avatar:state.regAvatar,streak:0,lastGrapeDate:'',grapes:0,shields:0,todayLesson:1,missionDate:'',missions:{vocab:false,quiz:false,builder:false}};
   toast('승인 요청 중...');
-  try {
-    const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'register', id, user: newUser }) }).then(r => r.json());
-    if (!res.ok) return toast(res.error || '가입 실패');
-    toast('✅ 가입 신청 완료! 선생님 승인 후 로그인하세요.');
-    switchAuthTab('login');
-  } catch (e) { toast('서버 연결 오류'); }
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'register',id,user:newUser})}).then(r=>r.json());
+    if(!res.ok)return toast(res.error||'가입 실패');
+    toast('✅ 가입 신청 완료! 선생님 승인 후 로그인하세요.');switchAuthTab('login');
+  }catch(e){toast('서버 연결 오류')}
 }
-function logout() {
-  if (!confirm('로그아웃할까요?')) return;
-  state.user = null;
-  localStorage.removeItem('skku3_user');
-  document.getElementById('authScreen').classList.remove('hidden');
+function logout(){if(!confirm('로그아웃할까요?'))return;state.user=null;localStorage.removeItem('skku3_user');document.getElementById('authScreen').classList.remove('hidden')}
+function changeLang(l){if(!state.user)return;state.user.lang=l;saveUser();renderVocabList();renderFlashcardQuiz()}
+function goTab(tab){
+  ['home','vocab','flashcard','quiz','builder','dialogue'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  if(tab==='home')renderHome();
+  if(tab==='vocab')renderVocabList();
+  if(tab==='flashcard'){initFcQueue();renderFlashcardQuiz()}
+  if(tab==='quiz'){resetQuizUI();renderQuizCards()}
+  if(tab==='builder')showBuilderSetup();
+  if(tab==='dialogue'){document.getElementById('dlgLessonSelect').value=state.dlgLesson;loadDialogue()}
 }
-function changeLang(l) { if (!state.user) return; state.user.lang = l; saveUser(); renderVocabList(); renderFlashcardQuiz(); }
-function goTab(tab) {
-  ['home','vocab','flashcard','quiz','builder','dialogue'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
-  if (tab==='home') renderHome();
-  if (tab==='vocab') renderVocabList();
-  if (tab==='flashcard') { initFcQueue(); renderFlashcardQuiz(); }
-  if (tab==='quiz') { resetQuizUI(); renderQuizCards(); }
-  if (tab==='builder') { showBuilderSetup(); }
-  if (tab==='dialogue') { document.getElementById('dlgLessonSelect').value = state.dlgLesson; loadDialogue(); }
-}
-function renderAll() {
-  if (!state.user) return;
-  ensureTodayMissions();
-  document.getElementById('hdrUserName').textContent = `${state.user.name} · ${state.user.className || state.classNames[0]}`;
-  document.getElementById('hdrAvatar').src = state.user.avatar || AVATARS[0];
-  renderHome(); renderVocabList(); renderQuizCards(); renderBuilderCards();
-  document.getElementById('dlgLessonSelect').value = state.dlgLesson;
+function renderAll(){
+  if(!state.user)return;ensureTodayMissions();
+  document.getElementById('hdrUserName').textContent=`${state.user.name} · ${state.user.className||state.classNames[0]}`;
+  document.getElementById('hdrAvatar').src=state.user.avatar||AVATARS[0];
+  renderHome();renderVocabList();renderQuizCards();renderBuilderCards();
+  document.getElementById('dlgLessonSelect').value=state.dlgLesson;
 }
 
-/* ===== HOME & F반 vs G반 세력전 ===== */
-function selectTodayLesson(id) {
-  state.todayLesson = id; state.vocabLesson = id; state.openGIdx = -1;
-  state.quizFilter = 'L' + id; state.builderFilter = 'L' + id; state.dlgLesson = id;
-  state.user.todayLesson = id; saveUser();
-  renderHome(); renderVocabList(); renderQuizCards(); renderBuilderCards();
-}
-function startTodayMission(step) {
-  if (step === 'vocab') { state.vocabLesson = state.todayLesson; goTab('flashcard'); }
-  else if (step === 'quiz') { state.quizFilter = 'L' + state.todayLesson; goTab('quiz'); startQuiz(); }
-  else if (step === 'builder') { goTab('builder'); startBuilder('L' + state.todayLesson); }
-}
-function startQuick4Quiz() { state.quizFilter = 'L' + state.todayLesson; goTab('quiz'); startQuiz(4); }
-
-function setConfidence(lessonId, idx, level, pattern) {
-  const key = `${lessonId}_${idx}`; state.confidence[key] = level;
-  localStorage.setItem('skku3_conf', JSON.stringify(state.confidence));
-  if (level === 'red') { logStatToSheet('logHardGrammar', key, `[${lessonId}과] ${pattern}`); toast('🔴 어려운 문법으로 체크됨'); }
-  renderHomeGrammar4();
-}
-function renderHomeGrammar4() {
-  const L = LESSONS.find(l => l.id === state.todayLesson);
-  document.getElementById('homeGrammar4').innerHTML = L.grammars.map((g, i) => {
-    const key = `${L.id}_${i}`, lv = state.confidence[key] || '', isOpen = state.openGIdx === i;
-    return `<div class="g4-card ${isOpen?'open':''}">
-      <div onclick="state.openGIdx=(state.openGIdx===${i}?-1:${i}); renderHomeGrammar4();">
-        <div class="g4-title">${i+1}. ${g.p}</div><div class="g4-ko">${g.ko}</div>
-      </div>
-      ${isOpen ? `<div class="g4-ex">${g.ex} <button type="button" onclick="speakKo('${g.ex.replace(/'/g,'')}')" style="margin-left:4px;">🔊</button></div>` : ''}
-      <div class="g4-lights">
-        <button type="button" class="light-btn ${lv==='green'?'active':''}" onclick="setConfidence(${L.id},${i},'green','${g.p.replace(/'/g,'')}')">🟢</button>
-        <button type="button" class="light-btn ${lv==='yellow'?'active':''}" onclick="setConfidence(${L.id},${i},'yellow','${g.p.replace(/'/g,'')}')">🟡</button>
-        <button type="button" class="light-btn ${lv==='red'?'active':''}" onclick="setConfidence(${L.id},${i},'red','${g.p.replace(/'/g,'')}')">🔴</button>
-      </div>
-    </div>`;
+function selectTodayLesson(id){state.todayLesson=id;state.vocabLesson=id;state.openGIdx=-1;state.quizFilter='L'+id;state.builderFilter='L'+id;state.dlgLesson=id;state.user.todayLesson=id;saveUser();renderHome();renderVocabList();renderQuizCards();renderBuilderCards()}
+function startTodayMission(step){if(step==='vocab'){state.vocabLesson=state.todayLesson;goTab('flashcard')}else if(step==='quiz'){state.quizFilter='L'+state.todayLesson;goTab('quiz');startQuiz()}else if(step==='builder'){goTab('builder');startBuilder('L'+state.todayLesson)}}
+function startQuick4Quiz(){state.quizFilter='L'+state.todayLesson;goTab('quiz');startQuiz(4)}
+function setConfidence(lessonId,idx,level,pattern){const key=`${lessonId}_${idx}`;state.confidence[key]=level;localStorage.setItem('skku3_conf',JSON.stringify(state.confidence));if(level==='red'){logStatToSheet('logHardGrammar',key,`[${lessonId}과] ${pattern}`);toast('🔴 어려운 문법으로 체크됨')}renderHomeGrammar4()}
+function renderHomeGrammar4(){
+  const L=LESSONS.find(l=>l.id===state.todayLesson);
+  document.getElementById('homeGrammar4').innerHTML=L.grammars.map((g,i)=>{
+    const key=`${L.id}_${i}`,lv=state.confidence[key]||'',isOpen=state.openGIdx===i;
+    return `<div class="g4-card ${isOpen?'open':''}"><div onclick="state.openGIdx=(state.openGIdx===${i}?-1:${i});renderHomeGrammar4();"><div class="g4-title">${i+1}. ${g.p}</div><div class="g4-ko">${g.ko}</div></div>${isOpen?`<div class="g4-ex">${g.ex} <button type="button" onclick="speakKo('${g.ex.replace(/'/g,'')}')" style="margin-left:4px;">🔊</button></div>`:''}<div class="g4-lights"><button type="button" class="light-btn ${lv==='green'?'active':''}" onclick="setConfidence(${L.id},${i},'green','${g.p.replace(/'/g,'')}')">🟢</button><button type="button" class="light-btn ${lv==='yellow'?'active':''}" onclick="setConfidence(${L.id},${i},'yellow','${g.p.replace(/'/g,'')}')">🟡</button><button type="button" class="light-btn ${lv==='red'?'active':''}" onclick="setConfidence(${L.id},${i},'red','${g.p.replace(/'/g,'')}')">🔴</button></div></div>`;
   }).join('');
 }
-
-function ensureTodayMissions() {
-  if (!state.user) return;
-  const today = getKstDate();
-  if (state.user.missionDate !== today) {
-    state.user.missionDate = today; state.user.missions = { vocab: false, quiz: false, builder: false };
-    state.fcCorrect = 0; state.builderCorrect = 0; saveUser();
-  }
-}
-function completeMission(key) {
-  ensureTodayMissions();
-  if (state.user.missions[key]) return;
-  state.user.missions[key] = true; saveUser();
-  const m = state.user.missions;
-  if (m.vocab && m.quiz && m.builder && state.user.lastGrapeDate !== getKstDate()) {
-    state.user.lastGrapeDate = getKstDate();
-    state.user.streak = Number(state.user.streak || 0) + 1;
-    state.user.grapes = Number(state.user.grapes || 0) + 1;
-    if (state.user.grapes % 10 === 0) { state.user.shields = Number(state.user.shields || 0) + 1; toast('🛡️ 스트릭 보호권 +1 획득!'); }
-    const cls = state.user.className || state.classNames[0];
-    state.classStats[cls] = Number(state.classStats[cls] || 0) + 1;
-    saveUser(); toast('🎉 MISSION CLEAR! 🍇 +1');
-    if (state.user.grapes % BUNCH_GOAL === 0) triggerCelebration();
-  } else toast('STEP CLEAR! ✓');
+function ensureTodayMissions(){if(!state.user)return;const today=getKstDate();if(state.user.missionDate!==today){state.user.missionDate=today;state.user.missions={vocab:false,quiz:false,builder:false};state.fcCorrect=0;state.builderCorrect=0;saveUser()}}
+function completeMission(key){
+  ensureTodayMissions();if(state.user.missions[key])return;state.user.missions[key]=true;saveUser();const m=state.user.missions;
+  if(m.vocab&&m.quiz&&m.builder&&state.user.lastGrapeDate!==getKstDate()){
+    state.user.lastGrapeDate=getKstDate();state.user.streak=Number(state.user.streak||0)+1;state.user.grapes=Number(state.user.grapes||0)+1;
+    if(state.user.grapes%10===0){state.user.shields=Number(state.user.shields||0)+1;toast('🛡️ 스트릭 보호권 +1 획득!')}
+    const cls=state.user.className||state.classNames[0];state.classStats[cls]=Number(state.classStats[cls]||0)+1;
+    saveUser();toast('🎉 MISSION CLEAR! 🍇 +1');if(state.user.grapes%BUNCH_GOAL===0)triggerCelebration();
+  }else toast('STEP CLEAR! ✓');
   renderHome();
 }
-
-function renderHome() {
-  if (!state.user) return;
-  ensureTodayMissions();
-  const g = Number(state.user.grapes || 0), inB = g % BUNCH_GOAL, b = Math.floor(g / BUNCH_GOAL);
-  document.getElementById('statStreak').textContent = state.user.streak || 0;
-  document.getElementById('statGrapes').textContent = `${inB}/${BUNCH_GOAL}`;
-  document.getElementById('statShields').textContent = state.user.shields || 0;
-  document.getElementById('bunchCount').textContent = `${b} BUNCH`;
-
-  const [c1, c2] = state.classNames;
-  const v1 = Number(state.classStats[c1] || 0), v2 = Number(state.classStats[c2] || 0);
-  const total = v1 + v2;
-  const p1 = total === 0 ? 50 : Math.round((v1 / total) * 100);
-  const p2 = 100 - p1;
-  document.getElementById('tugC1').style.width = `${Math.max(8, Math.min(92, p1))}%`;
-  document.getElementById('tugC2').style.width = `${Math.max(8, Math.min(92, p2))}%`;
-
-  const badge = document.getElementById('battleLeaderBadge');
-  badge.classList.remove('pink');
-  if (v1 >= BATTLE_GOAL && v1 >= v2) { badge.textContent = `🏆 ${c1} 최종 우승!`; }
-  else if (v2 >= BATTLE_GOAL && v2 > v1) { badge.textContent = `🏆 ${c2} 최종 우승!`; badge.classList.add('pink'); }
-  else if (v1 > v2) { badge.textContent = `👑 ${c1} +${v1 - v2} 리드!`; }
-  else if (v2 > v1) { badge.textContent = `👑 ${c2} +${v2 - v1} 리드!`; badge.classList.add('pink'); }
-  else { badge.textContent = `🔥 팽팽한 동점!`; }
-
-  const myCls = state.user.className || c1;
-  const s1 = document.getElementById('sideC1'), s2 = document.getElementById('sideC2');
-  s1.textContent = `${v1 > v2 ? '👑 ' : ''}${c1} · ${v1}🍇 (${p1}%)`;
-  s2.textContent = `${v2 > v1 ? '👑 ' : ''}${c2} · ${v2}🍇 (${p2}%)`;
-  s1.classList.toggle('my', myCls === c1);
-  s2.classList.toggle('my', myCls === c2);
-
-  document.getElementById('homeLessonSelect').value = state.todayLesson;
-  renderHomeGrammar4();
-
-  const m = state.user.missions;
-  ['vocab','quiz','builder'].forEach(k => { const el = document.getElementById('ms-' + k); el.classList.toggle('done', m[k]); el.querySelector('.m-badge').textContent = m[k] ? 'CLEAR ✓' : 'GO'; });
-
-  const coords = [[50,42],[78,42],[106,42],[134,42],[162,42],[190,42],[36,66],[64,66],[92,66],[120,66],[148,66],[176,66],[204,66],[36,90],[64,90],[92,90],[120,90],[148,90],[176,90],[204,90],[64,114],[92,114],[120,114],[148,114],[176,114],[78,138],[106,138],[134,138],[162,138],[92,162],[120,162],[148,162],[106,186],[134,186],[120,210]];
-  let svg = `<path d="M120 26 Q128 8 148 14" stroke="#4A2C2A" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  for (let i=0; i<BUNCH_GOAL; i++) { const f = i < inB, [cx,cy] = coords[i]; svg += `<circle cx="${cx}" cy="${cy}" r="11.5" fill="${f?(i%2?'#8B5CF6':'#EC4899'):'#F3EFFA'}" stroke="${f?'#4A2C2A':'#E6DFEE'}" stroke-width="1.8"/>`; }
-  document.getElementById('grapeSvg').innerHTML = svg;
-  document.getElementById('cheerMsg').innerHTML = state.user.lastGrapeDate === getKstDate() ? 'TODAY CLEAR! 🍇' : 'STEP 1→2→3<br>CLEAR = 🍇+1';
+function renderHome(){
+  if(!state.user)return;ensureTodayMissions();
+  const g=Number(state.user.grapes||0),inB=g%BUNCH_GOAL,b=Math.floor(g/BUNCH_GOAL);
+  document.getElementById('statStreak').textContent=state.user.streak||0;document.getElementById('statGrapes').textContent=`${inB}/${BUNCH_GOAL}`;
+  document.getElementById('statShields').textContent=state.user.shields||0;document.getElementById('bunchCount').textContent=`${b} BUNCH`;
+  const [c1,c2]=state.classNames,v1=Number(state.classStats[c1]||0),v2=Number(state.classStats[c2]||0),total=v1+v2;
+  const p1=total===0?50:Math.round((v1/total)*100),p2=100-p1;
+  document.getElementById('tugC1').style.width=`${Math.max(8,Math.min(92,p1))}%`;document.getElementById('tugC2').style.width=`${Math.max(8,Math.min(92,p2))}%`;
+  const badge=document.getElementById('battleLeaderBadge');badge.classList.remove('pink');
+  if(v1>=BATTLE_GOAL&&v1>=v2)badge.textContent=`🏆 ${c1} 최종 우승!`;
+  else if(v2>=BATTLE_GOAL&&v2>v1){badge.textContent=`🏆 ${c2} 최종 우승!`;badge.classList.add('pink')}
+  else if(v1>v2)badge.textContent=`👑 ${c1} +${v1-v2} 리드!`;
+  else if(v2>v1){badge.textContent=`👑 ${c2} +${v2-v1} 리드!`;badge.classList.add('pink')}
+  else badge.textContent=`🔥 팽팽한 동점!`;
+  const myCls=state.user.className||c1,s1=document.getElementById('sideC1'),s2=document.getElementById('sideC2');
+  s1.textContent=`${v1>v2?'👑 ':''}${c1} · ${v1}🍇 (${p1}%)`;s2.textContent=`${v2>v1?'👑 ':''}${c2} · ${v2}🍇 (${p2}%)`;
+  s1.classList.toggle('my',myCls===c1);s2.classList.toggle('my',myCls===c2);
+  document.getElementById('homeLessonSelect').value=state.todayLesson;renderHomeGrammar4();
+  const m=state.user.missions;['vocab','quiz','builder'].forEach(k=>{const el=document.getElementById('ms-'+k);el.classList.toggle('done',m[k]);el.querySelector('.m-badge').textContent=m[k]?'CLEAR ✓':'GO'});
+  const coords=[[50,42],[78,42],[106,42],[134,42],[162,42],[190,42],[36,66],[64,66],[92,66],[120,66],[148,66],[176,66],[204,66],[36,90],[64,90],[92,90],[120,90],[148,90],[176,90],[204,90],[64,114],[92,114],[120,114],[148,114],[176,114],[78,138],[106,138],[134,138],[162,138],[92,162],[120,162],[148,162],[106,186],[134,186],[120,210]];
+  let svg=`<path d="M120 26 Q128 8 148 14" stroke="#4A2C2A" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  for(let i=0;i<BUNCH_GOAL;i++){const f=i<inB,[cx,cy]=coords[i];svg+=`<circle cx="${cx}" cy="${cy}" r="11.5" fill="${f?(i%2?'#8B5CF6':'#EC4899'):'#F3EFFA'}" stroke="${f?'#4A2C2A':'#E6DFEE'}" stroke-width="1.8"/>`}
+  document.getElementById('grapeSvg').innerHTML=svg;
+  document.getElementById('cheerMsg').innerHTML=state.user.lastGrapeDate===getKstDate()?'TODAY CLEAR! 🍇':'STEP 1→2→3<br>CLEAR = 🍇+1';
+}
+function triggerCelebration(){
+  document.getElementById('celebUser').textContent=`${state.user?state.user.name:'Student'} · 35 GRAPES`;openModal('celebModal');
+  const c=document.getElementById('confettiCanvas'),ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;
+  const cols=['#8B5CF6','#EC4899','#F59E0B','#4A2C2A'],ps=Array.from({length:110},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,r:6+Math.random()*5,vx:(Math.random()-.5)*5,vy:3+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let f=0;(function draw(){ctx.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.4)});if(++f<140)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height)})();
 }
 
-function triggerCelebration() {
-  document.getElementById('celebUser').textContent = `${state.user ? state.user.name : 'Student'} · 35 GRAPES`;
-  openModal('celebModal');
-  const c = document.getElementById('confettiCanvas'), ctx = c.getContext('2d');
-  c.width = window.innerWidth; c.height = window.innerHeight;
-  const cols = ['#8B5CF6','#EC4899','#F59E0B','#4A2C2A'];
-  const ps = Array.from({length:110}, () => ({x:Math.random()*c.width, y:-20-Math.random()*c.height*0.4, r:6+Math.random()*5, vx:(Math.random()-0.5)*5, vy:3+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)]}));
-  let f = 0; (function draw(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.4);}); if(++f<140) requestAnimationFrame(draw); else ctx.clearRect(0,0,c.width,c.height); })();
+/* ===== VOCAB & FLASHCARD (무조건 4지선다 + 외국어 뜻 표시) ===== */
+function getTr(v,lang){const targetLang=lang==='ko'?'en':lang;return expCache[`${targetLang}:${v[0]}`]||''}
+async function translateVocabItem(ko,elId){const el=document.getElementById(elId);if(el)el.textContent='...';const lang=(state.user&&state.user.lang)||'en';const tr=await getLocalizedExp(ko,lang==='ko'?'en':lang);if(el){el.textContent=tr;el.classList.remove('tap')}}
+function renderVocabList(){
+  document.getElementById('vocabLessonSelect').value=state.vocabLesson;
+  const L=LESSONS.find(x=>x.id===state.vocabLesson),lang=(state.user&&state.user.lang)||'en';
+  const q=(document.getElementById('vocabSearch').value||'').trim().toLowerCase();
+  const list=L.vocab.filter(v=>!q||v[0].includes(q)||getTr(v,lang).toLowerCase().includes(q));
+  document.getElementById('vocabList').innerHTML=list.map((v,idx)=>{
+    const tr=getTr(v,lang),saved=state.flashcards.some(f=>f.ko===v[0]),safeKo=v[0].replace(/'/g,'');
+    const trHtml=tr?`<div class="vocab-tr">${tr}</div>`:`<div class="vocab-tr tap" id="vtr_${idx}" onclick="translateVocabItem('${safeKo}','vtr_${idx}')">🌐 번역 보기</div>`;
+    return `<div class="vocab-row"><div><div class="vocab-ko">${v[0]}</div>${trHtml}</div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" onclick="toggleStar('${safeKo}',${L.id})">${saved?'★':'☆'}</button><button type="button" class="btn btn-secondary btn-sm" onclick="speakKo('${safeKo}')">🔊</button></div></div>`;
+  }).join('');
 }
+function toggleStar(ko,lessonId){const i=state.flashcards.findIndex(f=>f.ko===ko);if(i>=0)state.flashcards.splice(i,1);else state.flashcards.push({ko,v:[ko]});localStorage.setItem('skku3_fc',JSON.stringify(state.flashcards));renderVocabList()}
+function speakKo(t,pitch=1){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.92;u.pitch=pitch;speechSynthesis.speak(u)}
 
-/* ===== VOCAB & FLASHCARD ===== */
-function getTr(v, lang) { return lang === 'ko' ? v[0] : (expCache[`${lang}:${v[0]}`] || ''); }
-async function translateVocabItem(ko, elId) {
-  const el = document.getElementById(elId); if (el) el.textContent = '...';
-  const tr = await getLocalizedExp(ko);
-  if (el) { el.textContent = tr; el.classList.remove('tap'); }
+function initFcQueue(){
+  const todayL=LESSONS.find(l=>l.id===state.vocabLesson);
+  const base=state.flashcards.length>=3?[...state.flashcards]:todayL.vocab.map(v=>({ko:v[0],v}));
+  state.fcQueue=base.sort(()=>Math.random()-.5).slice(0,5);
+  state.fcTotal=state.fcQueue.length||5;state.fcCorrect=0;
 }
-function renderVocabList() {
-  document.getElementById('vocabLessonSelect').value = state.vocabLesson;
-  const L = LESSONS.find(x => x.id === state.vocabLesson), lang = (state.user && state.user.lang) || 'en';
-  const q = (document.getElementById('vocabSearch').value || '').trim().toLowerCase();
-  const list = L.vocab.filter(v => !q || v[0].includes(q) || getTr(v, lang).toLowerCase().includes(q));
-  document.getElementById('vocabList').innerHTML = list.map((v, idx) => {
-    const tr = getTr(v, lang), saved = state.flashcards.some(f => f.ko === v[0]), safeKo = v[0].replace(/'/g, '');
-    const trHtml = tr ? `<div class="vocab-tr">${tr}</div>` : `<div class="vocab-tr tap" id="vtr_${idx}" onclick="translateVocabItem('${safeKo}','vtr_${idx}')">🌐 번역 보기</div>`;
-    return `<div class="vocab-row"><div><div class="vocab-ko">${v[0]}</div>${trHtml}</div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-secondary btn-sm" onclick="toggleStar('${safeKo}', ${L.id})">${saved?'★':'☆'}</button><button type="button" class="btn btn-secondary btn-sm" onclick="speakKo('${safeKo}')">🔊</button></div></div>`;
-  }).join('') || '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">vocab_data.js 파일을 GitHub에 올려주세요.</div>';
-}
-function toggleStar(ko, lessonId) {
-  const i = state.flashcards.findIndex(f => f.ko === ko);
-  if (i >= 0) state.flashcards.splice(i, 1);
-  else state.flashcards.push({ ko, v: [ko] });
-  localStorage.setItem('skku3_fc', JSON.stringify(state.flashcards)); renderVocabList();
-}
-function speakKo(t, pitch = 1.0) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=0.92; u.pitch=pitch; speechSynthesis.speak(u); }
-
-function initFcQueue() {
-  const todayL = LESSONS.find(l => l.id === state.vocabLesson);
-  const base = state.flashcards.length ? [...state.flashcards] : todayL.vocab.map(v => ({ ko: v[0], v }));
-  state.fcQueue = base.sort(() => Math.random()-0.5).slice(0, 5);
-  state.fcTotal = state.fcQueue.length || 5; state.fcCorrect = 0;
-}
-async function renderFlashcardQuiz() {
-  if (!state.fcQueue.length) initFcQueue();
-  if (!state.fcQueue.length) return;
-  document.getElementById('fcProgressTxt').textContent = `${state.fcCorrect}/${state.fcTotal}`;
-  const item = state.fcQueue[0], lang = (state.user && state.user.lang) || 'en';
-  const tr = getTr(item.v, lang), nativeEl = document.getElementById('fcNativeWord');
-  nativeEl.textContent = tr || '...';
-  if (!tr) {
-    const fetched = await getLocalizedExp(item.ko);
-    if (state.fcQueue[0] && state.fcQueue[0].ko === item.ko) nativeEl.textContent = fetched;
+async function renderFlashcardQuiz(){
+  if(!state.fcQueue.length)initFcQueue();
+  if(!state.fcQueue.length)return;
+  document.getElementById('fcProgressTxt').textContent=`${state.fcCorrect}/${state.fcTotal}`;
+  const item=state.fcQueue[0],lang=(state.user&&state.user.lang)||'en';
+  const quizLang=lang==='ko'?'en':lang;
+  const nativeEl=document.getElementById('fcNativeWord');
+  const cached=expCache[`${quizLang}:${item.ko}`];
+  nativeEl.textContent=cached||'번역 불러오는 중...';
+  if(!cached){
+    const fetched=await getLocalizedExp(item.ko,quizLang);
+    if(state.fcQueue[0]&&state.fcQueue[0].ko===item.ko)nativeEl.textContent=fetched;
   }
-  const allKo = LESSONS.flatMap(l => l.vocab.map(x => x[0])).filter(k => k !== item.ko);
-  const opts = [item.ko, ...allKo.sort(() => Math.random()-0.5).slice(0, 3)].sort(() => Math.random()-0.5);
-  state._fcOpts = opts; state._fcAns = opts.indexOf(item.ko);
-  document.getElementById('fcOptions').innerHTML = opts.map((o, i) => `<button type="button" class="opt-btn" id="fcopt_${i}" onclick="pickFcOpt(${i})">${i+1}. ${o}</button>`).join('');
-  document.getElementById('fcFeedback').classList.add('hidden'); document.getElementById('fcNextBtn').classList.add('hidden');
+  const allKo=[...new Set(LESSONS.flatMap(l=>l.vocab.map(x=>x[0])))].filter(k=>k!==item.ko);
+  const distractors=allKo.sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[item.ko,...distractors].sort(()=>Math.random()-.5);
+  state._fcOpts=opts;state._fcAns=opts.indexOf(item.ko);
+  document.getElementById('fcOptions').innerHTML=opts.map((o,i)=>`<button type="button" class="opt-btn" id="fcopt_${i}" onclick="pickFcOpt(${i})">${i+1}. ${o}</button>`).join('');
+  document.getElementById('fcFeedback').classList.add('hidden');document.getElementById('fcNextBtn').classList.add('hidden');
 }
-function pickFcOpt(idx) {
-  document.querySelectorAll('#fcOptions .opt-btn').forEach(b => b.disabled = true);
-  const fb = document.getElementById('fcFeedback'); fb.classList.remove('hidden','ok','no');
-  const cur = state.fcQueue.shift();
-  if (idx === state._fcAns) {
-    document.getElementById('fcopt_'+idx).classList.add('correct');
-    fb.classList.add('ok'); fb.innerHTML = `⭕ ${state._fcOpts[idx]}`; speakKo(state._fcOpts[idx]);
-    state.fcCorrect++; document.getElementById('fcProgressTxt').textContent = `${state.fcCorrect}/${state.fcTotal}`;
-    if (state.fcCorrect >= Math.ceil(state.fcTotal * 0.8)) completeMission('vocab');
-  } else {
-    document.getElementById('fcopt_'+idx).classList.add('wrong'); document.getElementById('fcopt_'+state._fcAns).classList.add('correct');
-    state.fcQueue.push(cur); logStatToSheet('logWrong', 'v_' + cur.ko, `[어휘] ${cur.ko}`);
-    fb.classList.add('no'); fb.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ → <strong>${state._fcOpts[state._fcAns]}</strong></div></div>`;
+function pickFcOpt(idx){
+  document.querySelectorAll('#fcOptions .opt-btn').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('fcFeedback');fb.classList.remove('hidden','ok','no');
+  const cur=state.fcQueue.shift();
+  if(idx===state._fcAns){
+    document.getElementById('fcopt_'+idx).classList.add('correct');fb.classList.add('ok');fb.innerHTML=`⭕ ${state._fcOpts[idx]}`;speakKo(state._fcOpts[idx]);
+    state.fcCorrect++;document.getElementById('fcProgressTxt').textContent=`${state.fcCorrect}/${state.fcTotal}`;
+    if(state.fcCorrect>=Math.ceil(state.fcTotal*.8))completeMission('vocab');
+  }else{
+    document.getElementById('fcopt_'+idx).classList.add('wrong');document.getElementById('fcopt_'+state._fcAns).classList.add('correct');
+    state.fcQueue.push(cur);logStatToSheet('logWrong','v_'+cur.ko,`[어휘] ${cur.ko}`);
+    fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ → <strong>${state._fcOpts[state._fcAns]}</strong></div></div>`;
   }
   document.getElementById('fcNextBtn').classList.remove('hidden');
 }
-function nextFcQuestion() { renderFlashcardQuiz(); }
+function nextFcQuestion(){renderFlashcardQuiz()}
 
 /* ===== GRAMMAR QUIZ ===== */
-function onQuizSelectChange(val) { state.quizFilter = val; renderQuizCards(); }
-function renderQuizCards() {
-  document.getElementById('quizLessonSelect').value = state.quizFilter.startsWith('L') ? state.quizFilter : 'ALL';
-  const cats = ['ALL', ...new Set(state.quizBank.map(q => q.category).filter(Boolean))];
-  document.getElementById('focusCatCards').innerHTML = cats.map(c => {
-    const cnt = c === 'ALL' ? state.quizBank.length : state.quizBank.filter(q => q.category === c).length;
+function onQuizSelectChange(val){state.quizFilter=val;renderQuizCards()}
+function renderQuizCards(){
+  document.getElementById('quizLessonSelect').value=state.quizFilter.startsWith('L')?state.quizFilter:'ALL';
+  const cats=['ALL',...new Set(state.quizBank.map(q=>q.category).filter(Boolean))];
+  document.getElementById('focusCatCards').innerHTML=cats.map(c=>{
+    const cnt=c==='ALL'?state.quizBank.length:state.quizBank.filter(q=>q.category===c).length;
     return `<button type="button" class="cat-card ${state.quizFilter===c?'active':''}" onclick="state.quizFilter='${c}';startQuiz();"><span class="cat-card-title">${c==='ALL'?'🔥 전체 랜덤':c}</span><span class="cat-card-cnt">${cnt}문제 →</span></button>`;
   }).join('');
 }
-function startQuiz(limitCount = 8) {
-  let pool = state.quizBank;
-  if (state.quizFilter.startsWith('L')) { const lid = Number(state.quizFilter.slice(1)); pool = state.quizBank.filter(q => Number(q.lesson) === lid); }
-  else if (state.quizFilter !== 'ALL') pool = state.quizBank.filter(q => q.category === state.quizFilter);
-  if (!pool.length) pool = state.quizBank;
-  state.quizQueue = [...pool].sort(() => Math.random()-0.5).slice(0, limitCount);
-  state.quizIdx = 0; state.quizCorrect = 0; state.quizWrongs = [];
-  document.getElementById('quizSetup').classList.add('hidden'); document.getElementById('quizResult').classList.add('hidden'); document.getElementById('quizActive').classList.remove('hidden');
+function startQuiz(limitCount=8){
+  let pool=state.quizBank;
+  if(state.quizFilter.startsWith('L')){const lid=Number(state.quizFilter.slice(1));pool=state.quizBank.filter(q=>Number(q.lesson)===lid)}
+  else if(state.quizFilter!=='ALL')pool=state.quizBank.filter(q=>q.category===state.quizFilter);
+  if(!pool.length)pool=state.quizBank;
+  state.quizQueue=[...pool].sort(()=>Math.random()-.5).slice(0,limitCount);
+  state.quizIdx=0;state.quizCorrect=0;state.quizWrongs=[];
+  document.getElementById('quizSetup').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');document.getElementById('quizActive').classList.remove('hidden');
   renderQuizQ();
 }
-function renderQuizQ() {
-  const q = state.quizQueue[state.quizIdx];
-  document.getElementById('quizSectionTag').textContent = `${q.lesson}과 · ${q.category || '문법'}`;
-  document.getElementById('quizCounter').textContent = `${state.quizIdx+1} / ${state.quizQueue.length}`;
-  document.getElementById('quizProgress').style.width = `${((state.quizIdx+1)/state.quizQueue.length)*100}%`;
-  const p = document.getElementById('quizPassage');
-  if (q.passage) { document.getElementById('quizPassageText').textContent = q.passage; p.classList.remove('hidden'); } else p.classList.add('hidden');
-  document.getElementById('quizQuestion').innerHTML = q.question.replace(/\(\s*\)/g, '<span class="blank-box"></span>');
-  document.getElementById('quizOptions').innerHTML = q.options.map((o,i) => `<button type="button" class="opt-btn" id="opt_${i}" onclick="pickOpt(${i})">${i+1}. ${o}</button>`).join('');
-  document.getElementById('quizFeedback').classList.add('hidden'); document.getElementById('quizNextBtn').classList.add('hidden');
+function renderQuizQ(){
+  const q=state.quizQueue[state.quizIdx];
+  document.getElementById('quizSectionTag').textContent=`${q.lesson}과 · ${q.category||'문법'}`;
+  document.getElementById('quizCounter').textContent=`${state.quizIdx+1} / ${state.quizQueue.length}`;
+  document.getElementById('quizProgress').style.width=`${((state.quizIdx+1)/state.quizQueue.length)*100}%`;
+  const p=document.getElementById('quizPassage');if(q.passage){document.getElementById('quizPassageText').textContent=q.passage;p.classList.remove('hidden')}else p.classList.add('hidden');
+  document.getElementById('quizQuestion').innerHTML=q.question.replace(/\(\s*\)/g,'<span class="blank-box"></span>');
+  document.getElementById('quizOptions').innerHTML=q.options.map((o,i)=>`<button type="button" class="opt-btn" id="opt_${i}" onclick="pickOpt(${i})">${i+1}. ${o}</button>`).join('');
+  document.getElementById('quizFeedback').classList.add('hidden');document.getElementById('quizNextBtn').classList.add('hidden');
 }
-async function pickOpt(idx) {
-  const q = state.quizQueue[state.quizIdx];
-  document.querySelectorAll('#quizOptions .opt-btn').forEach(b => b.disabled = true);
-  const fb = document.getElementById('quizFeedback'); fb.classList.remove('hidden','ok','no');
-  const expId = 'exp_' + Date.now();
-  if (idx === q.answer) {
-    document.getElementById('opt_'+idx).classList.add('correct'); state.quizCorrect++;
-    fb.classList.add('ok'); fb.innerHTML = `⭕ <span id="${expId}">...</span>`;
-  } else {
-    document.getElementById('opt_'+idx).classList.add('wrong'); document.getElementById('opt_'+q.answer).classList.add('correct');
-    state.quizWrongs.push({ q: q.question, a: q.options[q.answer] }); state.quizQueue.push(q);
-    logStatToSheet('logWrong', `q_${q.lesson}_${q.category}`, `[${q.lesson}과/${q.category}] ${q.question.slice(0,22)}...`);
-    fb.classList.add('no'); fb.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span></div></div>`;
+async function pickOpt(idx){
+  const q=state.quizQueue[state.quizIdx];document.querySelectorAll('#quizOptions .opt-btn').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('quizFeedback');fb.classList.remove('hidden','ok','no');const expId='exp_'+Date.now();
+  if(idx===q.answer){document.getElementById('opt_'+idx).classList.add('correct');state.quizCorrect++;fb.classList.add('ok');fb.innerHTML=`⭕ <span id="${expId}">...</span>`}
+  else{
+    document.getElementById('opt_'+idx).classList.add('wrong');document.getElementById('opt_'+q.answer).classList.add('correct');
+    state.quizWrongs.push({q:q.question,a:q.options[q.answer]});state.quizQueue.push(q);
+    logStatToSheet('logWrong',`q_${q.lesson}_${q.category}`,`[${q.lesson}과/${q.category}] ${q.question.slice(0,22)}...`);
+    fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span></div></div>`;
   }
   document.getElementById('quizNextBtn').classList.remove('hidden');
-  const translated = await getLocalizedExp(q.explanation || '');
-  const expEl = document.getElementById(expId); if (expEl) expEl.textContent = translated;
+  const translated=await getLocalizedExp(q.explanation||'');const expEl=document.getElementById(expId);if(expEl)expEl.textContent=translated;
 }
-function nextQuizQuestion() {
-  if (++state.quizIdx < state.quizQueue.length) renderQuizQ();
-  else {
-    document.getElementById('quizActive').classList.add('hidden'); document.getElementById('quizResult').classList.remove('hidden');
-    const ratio = state.quizCorrect / state.quizQueue.length;
-    document.getElementById('resScoreText').textContent = `${state.quizCorrect} / ${state.quizQueue.length} (${Math.round(ratio*100)}%)`;
-    if (ratio >= 0.8) { document.getElementById('resPassMsg').style.color = 'var(--purple)'; document.getElementById('resPassMsg').textContent = 'PASS ✓ (80%+)'; completeMission('quiz'); }
-    else { document.getElementById('resPassMsg').style.color = 'var(--danger)'; document.getElementById('resPassMsg').textContent = '80% 이상 달성 시 미션 완료!'; }
-    document.getElementById('wrongReviewList').innerHTML = state.quizWrongs.map(w => `<div style="background:var(--surface2);padding:10px;border-radius:12px;margin-bottom:6px;font-size:12px;"><strong>Q.</strong> ${w.q}<br><strong style="color:var(--purple);">→ ${w.a}</strong></div>`).join('');
+function nextQuizQuestion(){
+  if(++state.quizIdx<state.quizQueue.length)renderQuizQ();
+  else{
+    document.getElementById('quizActive').classList.add('hidden');document.getElementById('quizResult').classList.remove('hidden');
+    const ratio=state.quizCorrect/state.quizQueue.length;
+    document.getElementById('resScoreText').textContent=`${state.quizCorrect} / ${state.quizQueue.length} (${Math.round(ratio*100)}%)`;
+    if(ratio>=.8){document.getElementById('resPassMsg').style.color='var(--purple)';document.getElementById('resPassMsg').textContent='PASS ✓ (80%+)';completeMission('quiz')}
+    else{document.getElementById('resPassMsg').style.color='var(--danger)';document.getElementById('resPassMsg').textContent='80% 이상 달성 시 미션 완료!'}
+    document.getElementById('wrongReviewList').innerHTML=state.quizWrongs.map(w=>`<div style="background:var(--surface2);padding:10px;border-radius:12px;margin-bottom:6px;font-size:12px;"><strong>Q.</strong> ${w.q}<br><strong style="color:var(--purple);">→ ${w.a}</strong></div>`).join('');
   }
 }
-function resetQuizUI() { document.getElementById('quizActive').classList.add('hidden'); document.getElementById('quizResult').classList.add('hidden'); document.getElementById('quizSetup').classList.remove('hidden'); }
+function resetQuizUI(){document.getElementById('quizActive').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');document.getElementById('quizSetup').classList.remove('hidden')}
 
 /* ===== SENTENCE BUILDER ===== */
-function onBuilderSelectChange(val) { state.builderFilter = val; renderBuilderCards(); }
-function renderBuilderCards() {
-  document.getElementById('builderLessonSelect').value = state.builderFilter.startsWith('L') ? state.builderFilter : 'ALL';
-  const cats = ['ALL', ...new Set(state.builderBank.map(b => b.category).filter(Boolean))];
-  document.getElementById('builderCatCards').innerHTML = cats.map(c => {
-    const cnt = c === 'ALL' ? state.builderBank.length : state.builderBank.filter(b => b.category === c).length;
+function onBuilderSelectChange(val){state.builderFilter=val;renderBuilderCards()}
+function renderBuilderCards(){
+  document.getElementById('builderLessonSelect').value=state.builderFilter.startsWith('L')?state.builderFilter:'ALL';
+  const cats=['ALL',...new Set(state.builderBank.map(b=>b.category).filter(Boolean))];
+  document.getElementById('builderCatCards').innerHTML=cats.map(c=>{
+    const cnt=c==='ALL'?state.builderBank.length:state.builderBank.filter(b=>b.category===c).length;
     return `<button type="button" class="cat-card ${state.builderFilter===c?'active':''}" onclick="startBuilder('${c}')"><span class="cat-card-title">${c==='ALL'?'🧩 전체 랜덤':c}</span><span class="cat-card-cnt">${cnt}문장 →</span></button>`;
   }).join('');
 }
-function showBuilderSetup() { document.getElementById('builderActive').classList.add('hidden'); document.getElementById('builderSetup').classList.remove('hidden'); renderBuilderCards(); }
-function startBuilder(filterVal) {
-  state.builderFilter = filterVal;
-  let list = state.builderBank;
-  if (filterVal.startsWith('L')) { const lid = Number(filterVal.slice(1)); list = state.builderBank.filter(b => Number(b.lesson) === lid); }
-  else if (filterVal !== 'ALL') list = state.builderBank.filter(b => b.category === filterVal);
-  if (!list.length) list = state.builderBank;
-  state.builderQueue = [...list].sort(() => Math.random()-0.5); state.builderIdx = 0;
-  document.getElementById('builderSetup').classList.add('hidden'); document.getElementById('builderActive').classList.remove('hidden');
-  renderSentenceBuilder();
+function showBuilderSetup(){document.getElementById('builderActive').classList.add('hidden');document.getElementById('builderSetup').classList.remove('hidden');renderBuilderCards()}
+function startBuilder(filterVal){
+  state.builderFilter=filterVal;let list=state.builderBank;
+  if(filterVal.startsWith('L')){const lid=Number(filterVal.slice(1));list=state.builderBank.filter(b=>Number(b.lesson)===lid)}
+  else if(filterVal!=='ALL')list=state.builderBank.filter(b=>b.category===filterVal);
+  if(!list.length)list=state.builderBank;
+  state.builderQueue=[...list].sort(()=>Math.random()-.5);state.builderIdx=0;
+  document.getElementById('builderSetup').classList.add('hidden');document.getElementById('builderActive').classList.remove('hidden');renderSentenceBuilder();
 }
-function renderSentenceBuilder() {
-  if (!state.builderQueue.length) return showBuilderSetup();
-  if (state.builderIdx >= state.builderQueue.length) state.builderIdx = 0;
-  const item = state.builderQueue[state.builderIdx]; state._item = item;
-  document.getElementById('builderCounter').textContent = `CLEAR ${state.builderCorrect}/3`;
-  document.getElementById('builderGrammarTag').textContent = `${item.lesson}과 · ${item.category || '문장'}`;
-  document.getElementById('builderPromptText').innerHTML = item.prompt.replace(/\(\s*\)/g, '<span class="blank-box"></span>');
-  state.selectedChips = [];
-  state._tokens = [...item.tokens, ...(item.dist || [])].map((t, i) => ({id:i, text:t})).sort(() => Math.random()-0.5);
-  document.getElementById('builderFeedback').classList.add('hidden');
-  renderChips();
+function renderSentenceBuilder(){
+  if(!state.builderQueue.length)return showBuilderSetup();
+  if(state.builderIdx>=state.builderQueue.length)state.builderIdx=0;
+  const item=state.builderQueue[state.builderIdx];state._item=item;
+  document.getElementById('builderCounter').textContent=`CLEAR ${state.builderCorrect}/3`;
+  document.getElementById('builderGrammarTag').textContent=`${item.lesson}과 · ${item.category||'문장'}`;
+  document.getElementById('builderPromptText').innerHTML=item.prompt.replace(/\(\s*\)/g,'<span class="blank-box"></span>');
+  state.selectedChips=[];state._tokens=[...item.tokens,...(item.dist||[])].map((t,i)=>({id:i,text:t})).sort(()=>Math.random()-.5);
+  document.getElementById('builderFeedback').classList.add('hidden');renderChips();
 }
-function renderChips() {
-  const zone = document.getElementById('answerZone');
-  zone.innerHTML = state.selectedChips.map(c => `<button type="button" class="chip selected" data-id="${c.id}" onclick="removeChip(${c.id})">${c.text}</button>`).join('') || '<span style="font-size:12px;color:var(--muted);">...</span>';
-  const used = new Set(state.selectedChips.map(c => c.id));
-  document.getElementById('chipBank').innerHTML = state._tokens.map(c => `<button type="button" class="chip ${used.has(c.id)?'used':''}" onclick="addChip(${c.id})">${c.text}</button>`).join('');
-  if (chipSortable) chipSortable.destroy();
-  if (state.selectedChips.length > 1 && window.Sortable) {
-    chipSortable = Sortable.create(zone, {
-      animation: 150, ghostClass: 'sortable-ghost',
-      onEnd: function() {
-        const order = Array.from(zone.querySelectorAll('.chip.selected')).map(el => Number(el.dataset.id));
-        state.selectedChips = order.map(id => state._tokens.find(t => t.id === id)).filter(Boolean);
-      }
-    });
+function renderChips(){
+  const zone=document.getElementById('answerZone');
+  zone.innerHTML=state.selectedChips.map(c=>`<button type="button" class="chip selected" data-id="${c.id}" onclick="removeChip(${c.id})">${c.text}</button>`).join('')||'<span style="font-size:12px;color:var(--muted);">...</span>';
+  const used=new Set(state.selectedChips.map(c=>c.id));
+  document.getElementById('chipBank').innerHTML=state._tokens.map(c=>`<button type="button" class="chip ${used.has(c.id)?'used':''}" onclick="addChip(${c.id})">${c.text}</button>`).join('');
+  if(chipSortable)chipSortable.destroy();
+  if(state.selectedChips.length>1&&window.Sortable){
+    chipSortable=Sortable.create(zone,{animation:150,ghostClass:'sortable-ghost',onEnd:function(){const order=Array.from(zone.querySelectorAll('.chip.selected')).map(el=>Number(el.dataset.id));state.selectedChips=order.map(id=>state._tokens.find(t=>t.id===id)).filter(Boolean)}});
   }
 }
-function addChip(id) { const f = state._tokens.find(c => c.id===id); if (f) { state.selectedChips.push(f); renderChips(); } }
-function removeChip(id) { state.selectedChips = state.selectedChips.filter(c => c.id!==id); renderChips(); }
-function clearAnswerZone() { state.selectedChips = []; renderChips(); }
-function checkSentence() {
-  const fullTarget = state._item.tokens.join(' ').trim(), ans = state.selectedChips.map(c => c.text).join(' ').trim();
-  const fb = document.getElementById('builderFeedback'); fb.classList.remove('hidden','ok','no');
-  if (ans === fullTarget) {
-    fb.classList.add('ok'); fb.innerHTML = `⭕ ${fullTarget}`; speakKo(fullTarget);
-    state.builderCorrect++; document.getElementById('builderCounter').textContent = `CLEAR ${state.builderCorrect}/3`;
-    if (state.builderCorrect >= 3) completeMission('builder');
-  } else {
-    state.builderQueue.push(state._item);
-    logStatToSheet('logWrong', `b_${state._item.lesson}_${state._item.category}`, `[문장/${state._item.category}] ${fullTarget}`);
-    fb.classList.add('no'); fb.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ → <strong>${fullTarget}</strong></div></div>`;
+function addChip(id){const f=state._tokens.find(c=>c.id===id);if(f){state.selectedChips.push(f);renderChips()}}
+function removeChip(id){state.selectedChips=state.selectedChips.filter(c=>c.id!==id);renderChips()}
+function clearAnswerZone(){state.selectedChips=[];renderChips()}
+function checkSentence(){
+  const fullTarget=state._item.tokens.join(' ').trim(),ans=state.selectedChips.map(c=>c.text).join(' ').trim();
+  const fb=document.getElementById('builderFeedback');fb.classList.remove('hidden','ok','no');
+  if(ans===fullTarget){
+    fb.classList.add('ok');fb.innerHTML=`⭕ ${fullTarget}`;speakKo(fullTarget);
+    state.builderCorrect++;document.getElementById('builderCounter').textContent=`CLEAR ${state.builderCorrect}/3`;
+    if(state.builderCorrect>=3)completeMission('builder');
+  }else{
+    state.builderQueue.push(state._item);logStatToSheet('logWrong',`b_${state._item.lesson}_${state._item.category}`,`[문장/${state._item.category}] ${fullTarget}`);
+    fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ → <strong>${fullTarget}</strong></div></div>`;
   }
 }
-function nextSentence() { state.builderIdx++; renderSentenceBuilder(); }
+function nextSentence(){state.builderIdx++;renderSentenceBuilder()}
 
 /* ===== DIALOGUE ORDERING ===== */
-function loadDialogue() {
-  let list = state.dialogueBank.filter(d => Number(d.lesson) === state.dlgLesson);
-  if (!list.length) list = state.dialogueBank;
-  if (state.dlgIdx >= list.length) state.dlgIdx = 0;
-  const dlg = list[state.dlgIdx]; state._curDlg = dlg;
-  document.getElementById('dlgListenBtn').classList.add('hidden');
-  document.getElementById('dlgFeedback').classList.add('hidden');
-  state.dlgSelected = [];
-  state.dlgPool = dlg.lines.slice(1).map((ln, i) => ({ id: i + 1, ...ln })).sort(() => Math.random() - 0.5);
-  renderDialogueUI();
+function loadDialogue(){
+  let list=state.dialogueBank.filter(d=>Number(d.lesson)===state.dlgLesson);if(!list.length)list=state.dialogueBank;
+  if(state.dlgIdx>=list.length)state.dlgIdx=0;
+  const dlg=list[state.dlgIdx];state._curDlg=dlg;
+  document.getElementById('dlgListenBtn').classList.add('hidden');document.getElementById('dlgFeedback').classList.add('hidden');
+  state.dlgSelected=[];state.dlgPool=dlg.lines.slice(1).map((ln,i)=>({id:i+1,...ln})).sort(()=>Math.random()-.5);renderDialogueUI();
 }
-function renderDialogueUI() {
-  const dlg = state._curDlg, avA = dlg.avA || '성균관대_33.jpg', avB = dlg.avB || '성균관대_34.jpg', first = dlg.lines[0];
-  const stage = document.getElementById('chatStage');
-  let stageHtml = `<div class="chat-row fixed ${first.sp==='B'?'right':''}"><img src="${first.sp==='B'?avB:avA}" class="chat-av"><div class="chat-bbl">${first.text}</div></div>`;
-  stageHtml += state.dlgSelected.map(item => `<div class="chat-row movable ${item.sp==='B'?'right':''}" data-id="${item.id}" onclick="removeDlgItem(${item.id})"><img src="${item.sp==='B'?avB:avA}" class="chat-av"><div class="chat-bbl">${item.text}</div></div>`).join('');
-  if (!state.dlgSelected.length) stageHtml += `<div class="fixed" style="text-align:center; font-size:12px; color:var(--muted); padding:10px; font-weight:700;">아래 말풍선을 터치해 올리고, 끌어당겨 순서를 맞추세요 👆</div>`;
-  stage.innerHTML = stageHtml;
-  const usedIds = new Set(state.dlgSelected.map(x => x.id));
-  document.getElementById('chatBank').innerHTML = state.dlgPool.map(item => `<div class="bank-bbl ${usedIds.has(item.id)?'used':''}" onclick="addDlgItem(${item.id})"><img src="${item.sp==='B'?avB:avA}" class="bank-mini-av ${item.sp}"><span>${item.text}</span></div>`).join('');
-  if (chatSortable) chatSortable.destroy();
-  if (state.dlgSelected.length > 1 && window.Sortable) {
-    chatSortable = Sortable.create(stage, {
-      animation: 150, draggable: '.movable', ghostClass: 'sortable-ghost',
-      onEnd: function() {
-        const order = Array.from(stage.querySelectorAll('.chat-row.movable')).map(el => Number(el.dataset.id));
-        state.dlgSelected = order.map(id => state.dlgPool.find(x => x.id === id)).filter(Boolean);
-      }
-    });
+function renderDialogueUI(){
+  const dlg=state._curDlg,avA=dlg.avA||'성균관대_33.jpg',avB=dlg.avB||'성균관대_34.jpg',first=dlg.lines[0],stage=document.getElementById('chatStage');
+  let stageHtml=`<div class="chat-row fixed ${first.sp==='B'?'right':''}"><img src="${first.sp==='B'?avB:avA}" class="chat-av"><div class="chat-bbl">${first.text}</div></div>`;
+  stageHtml+=state.dlgSelected.map(item=>`<div class="chat-row movable ${item.sp==='B'?'right':''}" data-id="${item.id}" onclick="removeDlgItem(${item.id})"><img src="${item.sp==='B'?avB:avA}" class="chat-av"><div class="chat-bbl">${item.text}</div></div>`).join('');
+  if(!state.dlgSelected.length)stageHtml+=`<div class="fixed" style="text-align:center;font-size:12px;color:var(--muted);padding:10px;font-weight:700;">아래 말풍선을 터치해 올리고, 끌어당겨 순서를 맞추세요 👆</div>`;
+  stage.innerHTML=stageHtml;
+  const usedIds=new Set(state.dlgSelected.map(x=>x.id));
+  document.getElementById('chatBank').innerHTML=state.dlgPool.map(item=>`<div class="bank-bbl ${usedIds.has(item.id)?'used':''}" onclick="addDlgItem(${item.id})"><img src="${item.sp==='B'?avB:avA}" class="bank-mini-av ${item.sp}"><span>${item.text}</span></div>`).join('');
+  if(chatSortable)chatSortable.destroy();
+  if(state.dlgSelected.length>1&&window.Sortable){
+    chatSortable=Sortable.create(stage,{animation:150,draggable:'.movable',ghostClass:'sortable-ghost',onEnd:function(){const order=Array.from(stage.querySelectorAll('.chat-row.movable')).map(el=>Number(el.dataset.id));state.dlgSelected=order.map(id=>state.dlgPool.find(x=>x.id===id)).filter(Boolean)}});
   }
 }
-function addDlgItem(id) { if (state.dlgSelected.some(x => x.id === id)) return; const f = state.dlgPool.find(x => x.id === id); if (f) { state.dlgSelected.push(f); renderDialogueUI(); } }
-function removeDlgItem(id) { state.dlgSelected = state.dlgSelected.filter(x => x.id !== id); renderDialogueUI(); }
-function resetDialogueOrder() { state.dlgSelected = []; document.getElementById('dlgFeedback').classList.add('hidden'); renderDialogueUI(); }
-function checkDialogue() {
-  const dlg = state._curDlg, expected = dlg.lines.slice(1).map((_, i) => i + 1), actual = state.dlgSelected.map(x => x.id);
-  const fb = document.getElementById('dlgFeedback'); fb.classList.remove('hidden','ok','no');
-  if (actual.length === expected.length && actual.every((v, i) => v === expected[i])) {
-    fb.classList.add('ok'); fb.innerHTML = `⭕ 완벽한 대화예요! <strong>🔊</strong>을 눌러 따라 말해 보세요.`;
-    document.getElementById('dlgListenBtn').classList.remove('hidden'); playFullDialogue();
-  } else {
-    fb.classList.add('no'); fb.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ 말풍선을 위아래로 끌어 순서를 맞춰 보세요!</div></div>`;
-  }
+function addDlgItem(id){if(state.dlgSelected.some(x=>x.id===id))return;const f=state.dlgPool.find(x=>x.id===id);if(f){state.dlgSelected.push(f);renderDialogueUI()}}
+function removeDlgItem(id){state.dlgSelected=state.dlgSelected.filter(x=>x.id!==id);renderDialogueUI()}
+function resetDialogueOrder(){state.dlgSelected=[];document.getElementById('dlgFeedback').classList.add('hidden');renderDialogueUI()}
+function checkDialogue(){
+  const dlg=state._curDlg,expected=dlg.lines.slice(1).map((_,i)=>i+1),actual=state.dlgSelected.map(x=>x.id);
+  const fb=document.getElementById('dlgFeedback');fb.classList.remove('hidden','ok','no');
+  if(actual.length===expected.length&&actual.every((v,i)=>v===expected[i])){fb.classList.add('ok');fb.innerHTML=`⭕ 완벽한 대화예요! <strong>🔊</strong>을 눌러 따라 말해 보세요.`;document.getElementById('dlgListenBtn').classList.remove('hidden');playFullDialogue()}
+  else{fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ 말풍선을 위아래로 끌어 순서를 맞춰 보세요!</div></div>`}
 }
-function playFullDialogue() {
-  if (!('speechSynthesis' in window) || !state._curDlg) return;
-  speechSynthesis.cancel();
-  state._curDlg.lines.forEach(ln => { const u = new SpeechSynthesisUtterance(ln.text); u.lang='ko-KR'; u.rate=0.92; u.pitch = ln.sp==='B'?1.15:0.9; speechSynthesis.speak(u); });
-}
-function nextDialogue() { state.dlgIdx++; loadDialogue(); }
+function playFullDialogue(){if(!('speechSynthesis'in window)||!state._curDlg)return;speechSynthesis.cancel();state._curDlg.lines.forEach(ln=>{const u=new SpeechSynthesisUtterance(ln.text);u.lang='ko-KR';u.rate=.92;u.pitch=ln.sp==='B'?1.15:.9;speechSynthesis.speak(u)})}
+function nextDialogue(){state.dlgIdx++;loadDialogue()}
 
 /* ===== ADMIN ===== */
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function openAdminAuth() { document.getElementById('adminPwInput').value = ''; openModal('adminAuthModal'); }
-async function verifyAdmin() {
-  if (document.getElementById('adminPwInput').value === '1225') {
-    closeModal('adminAuthModal');
-    document.getElementById('admClass1').value = state.classNames[0];
-    document.getElementById('admClass2').value = state.classNames[1];
-    document.getElementById('admCountInfo').textContent = `문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
-    openModal('adminModal');
-    await loadFromSheet();
-    renderPendingList();
-    document.getElementById('topHardsList').innerHTML = state.topHards.length ? state.topHards.map((h, i) => `<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join('') : '기록 없음';
-    document.getElementById('topWrongsList').innerHTML = state.topWrongs.length ? state.topWrongs.map((w, i) => `<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join('') : '기록 없음';
-  } else toast('PIN 오류');
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function openAdminAuth(){document.getElementById('adminPwInput').value='';openModal('adminAuthModal')}
+async function verifyAdmin(){
+  if(document.getElementById('adminPwInput').value==='1225'){
+    closeModal('adminAuthModal');document.getElementById('admClass1').value=state.classNames[0];document.getElementById('admClass2').value=state.classNames[1];
+    document.getElementById('admCountInfo').textContent=`문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
+    openModal('adminModal');await loadFromSheet();renderPendingList();
+    document.getElementById('topHardsList').innerHTML=state.topHards.length?state.topHards.map((h,i)=>`<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join(''):'기록 없음';
+    document.getElementById('topWrongsList').innerHTML=state.topWrongs.length?state.topWrongs.map((w,i)=>`<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join(''):'기록 없음';
+  }else toast('PIN 오류');
 }
-function renderPendingList() {
-  const el = document.getElementById('pendingUsersList');
-  if (!state.pendingUsers.length) { el.innerHTML = '승인 대기 중인 학생이 없습니다.'; return; }
-  el.innerHTML = state.pendingUsers.map(u => `
-    <div class="pending-row">
-      <span><strong>${u.name}</strong> (${u.id}) · <span style="color:var(--purple);">${u.className}</span></span>
-      <div style="display:flex;gap:4px;">
-        <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','approved')">승인</button>
-        <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','rejected')">거절</button>
-      </div>
-    </div>`).join('');
+function renderPendingList(){
+  const el=document.getElementById('pendingUsersList');
+  if(!state.pendingUsers.length){el.innerHTML='승인 대기 중인 학생이 없습니다.';return}
+  el.innerHTML=state.pendingUsers.map(u=>`<div class="pending-row"><span><strong>${u.name}</strong> (${u.id}) · <span style="color:var(--purple);">${u.className}</span></span><div style="display:flex;gap:4px;"><button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','approved')">승인</button><button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','rejected')">거절</button></div></div>`).join('');
 }
-async function handleApprove(id, status) {
+async function handleApprove(id,status){
   toast('처리 중...');
-  try {
-    const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin: '1225', action: 'approveUser', id, status }) }).then(r => r.json());
-    if (!res.ok) return toast(res.error || '처리 실패');
-    state.pendingUsers = state.pendingUsers.filter(u => u.id !== id);
-    renderPendingList();
-    toast(status === 'approved' ? '✅ 승인 완료!' : '❌ 거절 완료');
-  } catch (e) { toast('시트 연결 오류'); }
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:'1225',action:'approveUser',id,status})}).then(r=>r.json());
+    if(!res.ok)return toast(res.error||'처리 실패');
+    state.pendingUsers=state.pendingUsers.filter(u=>u.id!==id);renderPendingList();toast(status==='approved'?'✅ 승인 완료!':'❌ 거절 완료');
+  }catch(e){toast('시트 연결 오류')}
 }
-async function saveClassNames() {
-  const c1 = document.getElementById('admClass1').value.trim(), c2 = document.getElementById('admClass2').value.trim();
-  if (!c1 || !c2) return toast('두 반 이름을 모두 입력하세요.');
+async function saveClassNames(){
+  const c1=document.getElementById('admClass1').value.trim(),c2=document.getElementById('admClass2').value.trim();
+  if(!c1||!c2)return toast('두 반 이름을 모두 입력하세요.');
   toast('반 이름 저장 중...');
-  try {
-    const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin: '1225', key: 'classNames', items: [c1, c2] }) }).then(r => r.json());
-    if (!res.ok) return toast(res.error || '저장 실패');
-    state.classNames = [c1, c2]; renderHome(); toast(`🏫 ${c1} vs ${c2} 저장 완료!`);
-  } catch (e) { toast('시트 연결 오류'); }
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:'1225',key:'classNames',items:[c1,c2]})}).then(r=>r.json());
+    if(!res.ok)return toast(res.error||'저장 실패');
+    state.classNames=[c1,c2];renderHome();toast(`🏫 ${c1} vs ${c2} 저장 완료!`);
+  }catch(e){toast('시트 연결 오류')}
 }
-function adminResetMission() { if(!state.user) return toast('로그인 후 사용'); state.user.missionDate=''; state.user.lastGrapeDate=''; state.fcCorrect=0; state.builderCorrect=0; saveUser(); renderHome(); toast('미션 초기화 완료'); }
-function adminAddGrape(n) { if(!state.user) return toast('로그인 후 사용'); state.user.grapes = Math.max(0, Number(state.user.grapes||0)+n); saveUser(); renderHome(); toast(`🍇 ${state.user.grapes}`); }
-function copyAiPrompt() {
-  const type = document.getElementById('admTargetType').value, cat = document.getElementById('admCatSelect').value;
-  let prompt = type === 'quiz'
-    ? `성균어학원 한국어 3급 [${cat}] 집중 훈련용 새로운 변형 객관식 문제 10개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","question":"...","options":["보기1","보기2","보기3","보기4"],"answer":0,"explanation":"'문법표현'은 작은따옴표로 묶고 짧은 한국어 해설 작성"}]`
-    : type === 'builder'
-    ? `성균어학원 한국어 3급 [${cat}] 문장 만들기 배열 문제 10개를 만들어 줘. 불필요한 오답 블록(dist) 4개씩 포함해서 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","prompt":"(화자 → 청자)\\n\\"직접화법 문장\\"","tokens":["정답","어절","배열"],"dist":["오답1","오답2","오답3","오답4"]}]`
-    : `성균어학원 한국어 3급 1~16과 주제에 맞는 자연스러운 4~5줄 대화 순서 배열 문제 5개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"title":"1과 · 주제","avA":"성균관대_33.jpg","avB":"성균관대_34.jpg","lines":[{"sp":"A","text":"1번 문장"},{"sp":"B","text":"2번 문장"},{"sp":"A","text":"3번 문장"},{"sp":"B","text":"4번 문장"}]}]`;
-  navigator.clipboard.writeText(prompt); toast('AI 프롬프트 복사 완료!');
+function adminResetMission(){if(!state.user)return toast('로그인 후 사용');state.user.missionDate='';state.user.lastGrapeDate='';state.fcCorrect=0;state.builderCorrect=0;saveUser();renderHome();toast('미션 초기화 완료')}
+function adminAddGrape(n){if(!state.user)return toast('로그인 후 사용');state.user.grapes=Math.max(0,Number(state.user.grapes||0)+n);saveUser();renderHome();toast(`🍇 ${state.user.grapes}`)}
+function copyAiPrompt(){
+  const type=document.getElementById('admTargetType').value,cat=document.getElementById('admCatSelect').value;
+  let prompt=type==='quiz'?`성균어학원 한국어 3급 [${cat}] 집중 훈련용 새로운 변형 객관식 문제 10개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","question":"...","options":["보기1","보기2","보기3","보기4"],"answer":0,"explanation":"'문법표현'은 작은따옴표로 묶고 짧은 한국어 해설 작성"}]`:type==='builder'?`성균어학원 한국어 3급 [${cat}] 문장 만들기 배열 문제 10개를 만들어 줘. 불필요한 오답 블록(dist) 4개씩 포함해서 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","prompt":"(화자 → 청자)\\n\\"직접화법 문장\\"","tokens":["정답","어절","배열"],"dist":["오답1","오답2","오답3","오답4"]}]`:`성균어학원 한국어 3급 1~16과 주제에 맞는 자연스러운 4~5줄 대화 순서 배열 문제 5개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"title":"1과 · 주제","avA":"성균관대_33.jpg","avB":"성균관대_34.jpg","lines":[{"sp":"A","text":"1번 문장"},{"sp":"B","text":"2번 문장"},{"sp":"A","text":"3번 문장"},{"sp":"B","text":"4번 문장"}]}]`;
+  navigator.clipboard.writeText(prompt);toast('AI 프롬프트 복사 완료!');
 }
-async function saveToSheet(key) {
-  let added;
-  try { added = JSON.parse(document.getElementById('admJsonInput').value.trim()); if (!Array.isArray(added)) throw new Error(); } catch (e) { return toast('JSON 배열 형식을 확인하세요.'); }
-  const merged = key === 'quiz' ? state.quizBank.concat(added) : key === 'builder' ? state.builderBank.concat(added) : state.dialogueBank.concat(added);
+async function saveToSheet(key){
+  let added;try{added=JSON.parse(document.getElementById('admJsonInput').value.trim());if(!Array.isArray(added))throw new Error()}catch(e){return toast('JSON 배열 형식을 확인하세요.')}
+  const merged=key==='quiz'?state.quizBank.concat(added):key==='builder'?state.builderBank.concat(added):state.dialogueBank.concat(added);
   toast('구글 시트에 저장 중...');
-  try {
-    const res = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin: '1225', key, items: merged }) }).then(r => r.json());
-    if (!res.ok) return toast(res.error || '저장 실패');
-    if (key === 'quiz') { state.quizBank = merged; renderQuizCards(); }
-    else if (key === 'builder') { state.builderBank = merged; renderBuilderCards(); }
-    else { state.dialogueBank = merged; }
-    document.getElementById('admJsonInput').value = '';
-    document.getElementById('admCountInfo').textContent = `문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:'1225',key,items:merged})}).then(r=>r.json());
+    if(!res.ok)return toast(res.error||'저장 실패');
+    if(key==='quiz'){state.quizBank=merged;renderQuizCards()}else if(key==='builder'){state.builderBank=merged;renderBuilderCards()}else state.dialogueBank=merged;
+    document.getElementById('admJsonInput').value='';document.getElementById('admCountInfo').textContent=`문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
     toast(`☁️ ${added.length}개 저장 & 전체 반영 완료!`);
-  } catch (e) { toast('시트 연결 오류'); }
+  }catch(e){toast('시트 연결 오류')}
 }
-
 init();
 </script>
 </body>
