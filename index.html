@@ -218,6 +218,9 @@
         <select id="vocabLessonSelect" class="lesson-select" onchange="state.vocabLesson=Number(this.value);renderVocabList();"></select>
         <button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px;white-space:nowrap;" onclick="goTab('flashcard')">🃏 QUIZ</button>
       </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span id="vocabCountTag" style="font-size:12px;font-weight:900;color:var(--purple);"></span>
+      </div>
       <input id="vocabSearch" placeholder="🔍 어휘 검색" oninput="renderVocabList()" style="margin-bottom:10px;">
       <div id="vocabList"></div>
     </div>
@@ -374,12 +377,12 @@ const AVATARS=['성균관대_33.jpg','성균관대_34.jpg','성균관대_35_2.jp
 const LANGUAGES=[{code:'en',label:'English'},{code:'zh-CN',label:'中文'},{code:'ja',label:'日本語'},{code:'vi',label:'Tiếng Việt'},{code:'th',label:'ภาษาไทย'},{code:'mn',label:'Монгол'},{code:'my',label:'မြန်မာ'},{code:'ko',label:'한국어'}];
 
 const LESSONS=[
-  {id:1,title:"동아리 문화",grammars:[{p:"V+(느)ㄴ다고 / A+다고 하다",ko:"들은 내용 전달",ex:"안나 씨가 경복궁이 멋있다고 했어요."},{p:"V+고 나서",ko:"앞 행동 끝낸 뒤",ex:"수업이 끝나고 나서 동아리 모임에 갈 거예요."},{p:"V+지 그래요?",ko:"상대방에게 권유",ex:"피곤하면 집에 가서 쉬지 그래요?"},{p:"N+에 대해(서)",ko:"말하거나 생각하는 대상",ex:"한국 동아리 문화에 대해서 발표하려고 해요."}],vocab:["사진 동아리","토론하다","교류하다","공감하다","극복하다","가입하다","참석하다","홍보하다"]},
-  {id:2,title:"적성과 진로",grammars:[{p:"V/A+(으)ㄹ 뿐(이다)",ko:"오직 그것만 있음",ex:"그냥 글을 쓰는 것을 좋아할 뿐이에요."},{p:"V+아/어 보니까",ko:"경험 후 알게 된 사실",ex:"전공해 보니까 적성에 맞는 것 같아요."},{p:"V/A+냐고 하다/묻다",ko:"질문 간접 전달",ex:"친구가 주말에 뭐 했냐고 물었어요."},{p:"V/A+기를 바라다",ko:"희망·기원",ex:"꼭 대학에 합격하기 바랍니다."}],vocab:["적성검사","진로","지원하다","꼼꼼하다","면접","장학금","전공하다"]},
-  {id:3,title:"방 구하기",grammars:[{p:"V+(으)라고 하다",ko:"명령·요청 전달",ex:"엄마가 집에 일찍 오라고 하셨어요."},{p:"V+는 / A+(으)ㄴ 편이다",ko:"완곡한 경향 표현",ex:"기숙사 방이 깨끗한 편이에요."},{p:"V/A+기는 하다",ko:"인정 후 반대·보류",ex:"한국어가 어렵기는 하지만 재미있어요."},{p:"A+아/어 보이다",ko:"겉모습 보고 추측",ex:"오늘 무척 피곤해 보이네요."}],vocab:["기숙사","원룸","월세","보증금","관리비","부동산"]},
+  {id:1,title:"동아리 문화",grammars:[{p:"V+(느)ㄴ다고 / A+다고 하다",ko:"들은 내용 전달",ex:"안나 씨가 경복궁이 멋있다고 했어요."},{p:"V+고 나서",ko:"앞 행동 끝낸 뒤",ex:"수업이 끝나고 나서 동아리 모임에 갈 거예요."},{p:"V+지 그래요?",ko:"상대방에게 권유",ex:"피곤하면 집에 가서 쉬지 그래요?"},{p:"N+에 대해(서)",ko:"말하거나 생각하는 대상",ex:"한국 동아리 문화에 대해서 발표하려고 해요."}],vocab:["사진 동아리","토론하다","교류하다","가입하다","참석하다"]},
+  {id:2,title:"적성과 진로",grammars:[{p:"V/A+(으)ㄹ 뿐(이다)",ko:"오직 그것만 있음",ex:"그냥 글을 쓰는 것을 좋아할 뿐이에요."},{p:"V+아/어 보니까",ko:"경험 후 알게 된 사실",ex:"전공해 보니까 적성에 맞는 것 같아요."},{p:"V/A+냐고 하다/묻다",ko:"질문 간접 전달",ex:"친구가 주말에 뭐 했냐고 물었어요."},{p:"V/A+기를 바라다",ko:"희망·기원",ex:"꼭 대학에 합격하기 바랍니다."}],vocab:["적성검사","진로","지원하다","면접","장학금"]},
+  {id:3,title:"방 구하기",grammars:[{p:"V+(으)라고 하다",ko:"명령·요청 전달",ex:"엄마가 집에 일찍 오라고 하셨어요."},{p:"V+는 / A+(으)ㄴ 편이다",ko:"완곡한 경향 표현",ex:"기숙사 방이 깨끗한 편이에요."},{p:"V/A+기는 하다",ko:"인정 후 반대·보류",ex:"한국어가 어렵기는 하지만 재미있어요."},{p:"A+아/어 보이다",ko:"겉모습 보고 추측",ex:"오늘 무척 피곤해 보이네요."}],vocab:["기숙사","원룸","월세","보증금","관리비"]},
   {id:4,title:"여가 활동",grammars:[{p:"V/A+아서/어서 그런지",ko:"불확실한 원인 추측",ex:"스트레스가 많아서 그런지 입맛이 없어요."},{p:"V/A+거든요",ko:"상대가 모르는 이유 설명",ex:"회사 근처에 살거든요."},{p:"V+자고 하다",ko:"제안·청유 전달",ex:"친구가 주말에 등산을 가자고 했어요."},{p:"V+기만 하다",ko:"오직 그 행동만 함",ex:"주말에는 집에서 자기만 해요."}],vocab:["공연을 관람하다","스트레스가 해소되다","보람을 느끼다","여유롭다","수다를 떨다"]},
-  {id:5,title:"음식과 요리",grammars:[{p:"V/A+더니 / -았었더니",ko:"관찰 대조 / 1인칭 결과",ex:"어제는 춥더니 오늘은 따뜻하네요."},{p:"V+는군요 / A+군요",ko:"새로 알게 된 사실 감탄",ex:"요리를 정말 잘하는군요!"},{p:"V/A+거든",ko:"조건 가정 (+명령/청유)",ex:"도착하거든 바로 전화하세요."},{p:"V+아/어 놓다",ko:"미리 준비·상태 유지",ex:"재료를 미리 썰어 놓으세요."}],vocab:["구이","튀김","달콤하다","매콤하다","손질하다","데치다"]},
-  {id:6,title:"쇼핑",grammars:[{p:"V+느라고",ko:"부정적 결과의 원인",ex:"발표 준비하느라고 잠을 못 잤어요."},{p:"V/A+(으)ㄹ 리가 없다",ko:"가능성 전혀 없음",ex:"성민 씨가 치마를 살 리가 없어요."},{p:"N+와/과 달리",ko:"앞 명사와 비교·대조",ex:"일본은 한국과 달리 교통비가 비싼 편이에요."},{p:"V/A+아도/어도",ko:"가정·양보",ex:"아무리 바빠도 아침밥은 꼭 먹어요."}],vocab:["딱 맞다","꽉 끼다","일시불","할부","교환","반품 처리"]},
+  {id:5,title:"음식과 요리",grammars:[{p:"V/A+더니 / -았었더니",ko:"관찰 대조 / 1인칭 결과",ex:"어제는 춥더니 오늘은 따뜻하네요."},{p:"V+는군요 / A+군요",ko:"새로 알게 된 사실 감탄",ex:"요리를 정말 잘하는군요!"},{p:"V/A+거든",ko:"조건 가정 (+명령/청유)",ex:"도착하거든 바로 전화하세요."},{p:"V+아/어 놓다",ko:"미리 준비·상태 유지",ex:"재료를 미리 썰어 놓으세요."}],vocab:["구이","튀김","달콤하다","매콤하다","손질하다"]},
+  {id:6,title:"쇼핑",grammars:[{p:"V+느라고",ko:"부정적 결과의 원인",ex:"발표 준비하느라고 잠을 못 잤어요."},{p:"V/A+(으)ㄹ 리가 없다",ko:"가능성 전혀 없음",ex:"성민 씨가 치마를 살 리가 없어요."},{p:"N+와/과 달리",ko:"앞 명사와 비교·대조",ex:"일본은 한국과 달리 교통비가 비싼 편이에요."},{p:"V/A+아도/어도",ko:"가정·양보",ex:"아무리 바빠도 아침밥은 꼭 먹어요."}],vocab:["딱 맞다","꽉 끼다","일시불","할부","교환"]},
   {id:7,title:"고장과 수리",grammars:[{p:"V/A+(으)ㄹ지도 모르다",ko:"미래 가능성 추측",ex:"수리가 조금 오래 걸릴지도 몰라요."},{p:"피동사 (-이/히/리/기-)",ko:"남의 힘에 의해 당함",ex:"통화할 때 목소리가 잘 안 들려요."},{p:"V+던",ko:"과거 지속·중단 회상",ex:"잘 돌아가던 세탁기가 멈췄어요."},{p:"V/A+(으)ㄹ 텐데",ko:"강한 추측과 뒤 내용 연결",ex:"종일 일해서 피곤할 텐데 일찍 쉬어요."}],vocab:["가전제품","수리 기사","배수가 안 되다","액정이 깨지다","충전이 안 되다"]},
   {id:8,title:"날씨와 여행",grammars:[{p:"V+대요/냬요/래요/재요",ko:"간접화법 축약형",ex:"오늘 오후에 비가 온대요."},{p:"V+는데도 / A+(으)ㄴ데도",ko:"앞 상황과 반대 결과",ex:"폭우가 내리는데도 경기를 하고 있어요."},{p:"V+(느)ㄴ다면서요?",ko:"들은 내용 다시 확인",ex:"여행을 자주 간다면서요?"},{p:"N+(이)라도",ko:"차선책 선택",ex:"직항이 없으면 경유하는 표라도 삽시다."}],vocab:["폭염","폭설","미세먼지","성수기","연착되다"]},
   {id:9,title:"운동과 건강",grammars:[{p:"V/A+아야/어야",ko:"필수 조건",ex:"음식을 골고루 먹어야 건강해져요."},{p:"V+는 바람에",ko:"예상치 못한 부정 원인",ex:"늦게 일어나는 바람에 지각했어요."},{p:"V+(느)ㄴ다면 / A+다면",ko:"가능성 낮은 가정",ex:"복권에 당첨된다면 세계여행을 가고 싶어요."},{p:"V/A+(으)ㄹ까 봐",ko:"걱정하여 미리 행동",ex:"수업에 늦을까 봐 택시를 탔어요."}],vocab:["소화불량","불면증","체하다","삐다","건강검진"]},
@@ -432,9 +435,9 @@ function toast(m){const e=document.getElementById('toast');e.textContent=m;e.cla
 
 async function init(){
   LESSONS.forEach(L=>{
-    const extra=(typeof FULL_VOCAB!=='undefined'&&FULL_VOCAB[L.id])?FULL_VOCAB[L.id]:[];
-    const merged=[...new Set([...(L.vocab||[]).map(w=>Array.isArray(w)?w[0]:w),...extra])];
-    L.vocab=merged.map(w=>[w]);
+    const extra=(typeof FULL_VOCAB!=='undefined'&&Array.isArray(FULL_VOCAB[L.id]))?FULL_VOCAB[L.id]:[];
+    const merged=[...new Set([...extra,...L.vocab])];
+    L.vocab=merged.map(w=>Array.isArray(w)?w:[w]);
   });
   const lh=LANGUAGES.map(l=>`<option value="${l.code}">${l.label}</option>`).join('');
   document.getElementById('regLang').innerHTML=lh;document.getElementById('langPicker').innerHTML=lh;
@@ -606,7 +609,6 @@ function triggerCelebration(){
   let f=0;(function draw(){ctx.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.r,p.r*1.4)});if(++f<140)requestAnimationFrame(draw);else ctx.clearRect(0,0,c.width,c.height)})();
 }
 
-/* ===== VOCAB & FLASHCARD (무조건 4지선다 + 외국어 뜻 표시) ===== */
 function getTr(v,lang){const targetLang=lang==='ko'?'en':lang;return expCache[`${targetLang}:${v[0]}`]||''}
 async function translateVocabItem(ko,elId){const el=document.getElementById(elId);if(el)el.textContent='...';const lang=(state.user&&state.user.lang)||'en';const tr=await getLocalizedExp(ko,lang==='ko'?'en':lang);if(el){el.textContent=tr;el.classList.remove('tap')}}
 function renderVocabList(){
@@ -614,6 +616,7 @@ function renderVocabList(){
   const L=LESSONS.find(x=>x.id===state.vocabLesson),lang=(state.user&&state.user.lang)||'en';
   const q=(document.getElementById('vocabSearch').value||'').trim().toLowerCase();
   const list=L.vocab.filter(v=>!q||v[0].includes(q)||getTr(v,lang).toLowerCase().includes(q));
+  document.getElementById('vocabCountTag').textContent=`총 ${list.length}개 어휘`;
   document.getElementById('vocabList').innerHTML=list.map((v,idx)=>{
     const tr=getTr(v,lang),saved=state.flashcards.some(f=>f.ko===v[0]),safeKo=v[0].replace(/'/g,'');
     const trHtml=tr?`<div class="vocab-tr">${tr}</div>`:`<div class="vocab-tr tap" id="vtr_${idx}" onclick="translateVocabItem('${safeKo}','vtr_${idx}')">🌐 번역 보기</div>`;
@@ -625,7 +628,7 @@ function speakKo(t,pitch=1){if(!('speechSynthesis'in window))return;speechSynthe
 
 function initFcQueue(){
   const todayL=LESSONS.find(l=>l.id===state.vocabLesson);
-  const base=state.flashcards.length>=3?[...state.flashcards]:todayL.vocab.map(v=>({ko:v[0],v}));
+  const base=state.flashcards.length>=5?[...state.flashcards]:todayL.vocab.map(v=>({ko:v[0],v}));
   state.fcQueue=base.sort(()=>Math.random()-.5).slice(0,5);
   state.fcTotal=state.fcQueue.length||5;state.fcCorrect=0;
 }
@@ -666,7 +669,6 @@ function pickFcOpt(idx){
 }
 function nextFcQuestion(){renderFlashcardQuiz()}
 
-/* ===== GRAMMAR QUIZ ===== */
 function onQuizSelectChange(val){state.quizFilter=val;renderQuizCards()}
 function renderQuizCards(){
   document.getElementById('quizLessonSelect').value=state.quizFilter.startsWith('L')?state.quizFilter:'ALL';
@@ -722,7 +724,6 @@ function nextQuizQuestion(){
 }
 function resetQuizUI(){document.getElementById('quizActive').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');document.getElementById('quizSetup').classList.remove('hidden')}
 
-/* ===== SENTENCE BUILDER ===== */
 function onBuilderSelectChange(val){state.builderFilter=val;renderBuilderCards()}
 function renderBuilderCards(){
   document.getElementById('builderLessonSelect').value=state.builderFilter.startsWith('L')?state.builderFilter:'ALL';
@@ -778,7 +779,6 @@ function checkSentence(){
 }
 function nextSentence(){state.builderIdx++;renderSentenceBuilder()}
 
-/* ===== DIALOGUE ORDERING ===== */
 function loadDialogue(){
   let list=state.dialogueBank.filter(d=>Number(d.lesson)===state.dlgLesson);if(!list.length)list=state.dialogueBank;
   if(state.dlgIdx>=list.length)state.dlgIdx=0;
@@ -811,7 +811,6 @@ function checkDialogue(){
 function playFullDialogue(){if(!('speechSynthesis'in window)||!state._curDlg)return;speechSynthesis.cancel();state._curDlg.lines.forEach(ln=>{const u=new SpeechSynthesisUtterance(ln.text);u.lang='ko-KR';u.rate=.92;u.pitch=ln.sp==='B'?1.15:.9;speechSynthesis.speak(u)})}
 function nextDialogue(){state.dlgIdx++;loadDialogue()}
 
-/* ===== ADMIN ===== */
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 function openAdminAuth(){document.getElementById('adminPwInput').value='';openModal('adminAuthModal')}
