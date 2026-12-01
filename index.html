@@ -433,8 +433,8 @@ function toast(m){const e=document.getElementById('toast');e.textContent=m;e.cla
 async function init(){
   LESSONS.forEach(L=>{
     const extra=(typeof FULL_VOCAB!=='undefined'&&FULL_VOCAB[L.id])?FULL_VOCAB[L.id]:[];
-    const merged=[...new Set([...(EMBEDDED_VOCAB[L.id]||[]),...extra])];
-    L.vocab=merged.map(w=>Array.isArray(w)?w:[w]);
+    const merged=[...new Set([...(L.vocab||[]).map(w=>Array.isArray(w)?w[0]:w),...extra])];
+    L.vocab=merged.map(w=>[w]);
   });
   const lh=LANGUAGES.map(l=>`<option value="${l.code}">${l.label}</option>`).join('');
   document.getElementById('regLang').innerHTML=lh;document.getElementById('langPicker').innerHTML=lh;
