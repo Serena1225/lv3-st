@@ -16,7 +16,7 @@
   button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
   input,select,textarea{font-family:inherit;background:#FFF;color:var(--text);border:2px solid var(--border);border-radius:14px;padding:10px 14px;width:100%;font-size:14px;font-weight:600}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:16px;font-weight:800;font-size:14px;transition:transform .08s;user-select:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:16px;font-weight:800;font-size:14px;transition:transform .08s;user-select:none;text-decoration:none}
   .btn:active{transform:translateY(3px);box-shadow:none!important}
   .btn-primary{background:var(--purple);color:#FFF;box-shadow:0 4px 0 var(--purple-dark)}
   .btn-pink{background:var(--pink);color:#FFF;box-shadow:0 4px 0 var(--pink-dark)}
@@ -31,6 +31,15 @@
   .container{max-width:680px;width:100%;margin:0 auto;padding:10px 12px 86px;flex:1}
   .card{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(74,44,42,.04)}
   .card-hdr{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:var(--brown)}
+  .ot-entry-card{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:10px;border-radius:18px;background:linear-gradient(135deg,#F5F3FF 0%,#FDF2F8 100%);border:2px solid var(--purple);box-shadow:0 3px 0 var(--purple-soft)}
+  .ot-entry-card:active{transform:translateY(2px)}
+  .ot-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:12px}
+  .ot-tab{padding:7px 4px;border-radius:9px;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .ot-tab.active{background:var(--purple);color:#FFF}
+  .ot-box{background:var(--surface2);border-radius:14px;padding:11px 12px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:var(--brown)}
+  .ot-box strong{color:var(--purple-dark)}
+  .ot-warn{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:14px;padding:11px 12px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#991B1B}
+  .ot-link-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
   .auth-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(155deg,#FDF2F8 0%,#F5F3FF 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
   .auth-box{max-width:400px;width:100%;background:#FFF;border:2px solid var(--border);border-radius:28px;padding:24px;box-shadow:0 14px 36px rgba(139,92,246,.12)}
   .auth-hero{width:88px;height:88px;object-fit:contain;border-radius:50%;border:3px solid var(--pink);background:#FFF;margin-bottom:8px}
@@ -194,6 +203,14 @@
       <div class="battle-sides"><span class="side-tag" id="sideC1">F반 0🍇 (50%)</span><span class="side-tag c2" id="sideC2">G반 0🍇 (50%)</span></div>
     </div>
 
+    <button type="button" id="fClassOtCard" class="ot-entry-card hidden" onclick="openOtModal()">
+      <div>
+        <div style="font-size:13.5px;font-weight:900;color:var(--purple-dark);">📋 2026-4학기 3급 F반 오리엔테이션</div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;">시험 일정 · 수업 시간 · MP3/GLS · 출석/학사 규정</div>
+      </div>
+      <span style="font-size:12px;font-weight:900;color:var(--pink);white-space:nowrap;">보기 →</span>
+    </button>
+
     <div class="card">
       <div class="lesson-bar">
         <select id="homeLessonSelect" class="lesson-select" onchange="selectTodayLesson(Number(this.value))"></select>
@@ -312,6 +329,47 @@
   <button type="button" class="nav-btn" data-tab="builder" onclick="goTab('builder')"><span class="nav-icon">🧩</span>문장</button>
   <button type="button" class="nav-btn" data-tab="dialogue" onclick="goTab('dialogue')"><span class="nav-icon">💬</span>대화</button>
 </nav>
+
+<div id="otModal" class="modal-bg" onclick="if(event.target===this) closeModal('otModal')"><div class="modal-card">
+  <div class="card-hdr"><span>📋 2026-4학기 3급 F반 오리엔테이션</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('otModal')">✕</button></div>
+  <div class="ot-tabs">
+    <button type="button" class="ot-tab active" data-ot="sched" onclick="switchOtTab('sched')">일정·시간</button>
+    <button type="button" class="ot-tab" data-ot="links" onclick="switchOtTab('links')">링크·앱</button>
+    <button type="button" class="ot-tab" data-ot="grade" onclick="switchOtTab('grade')">성적·출석</button>
+    <button type="button" class="ot-tab" data-ot="rule" onclick="switchOtTab('rule')">유급·제적</button>
+  </div>
+  <div id="ot-sched">
+    <div class="ot-box"><strong>📅 학기 및 선생님</strong><br>• 기간: 2026. 12. 2.(수) ~ 2027. 2. 17.(수)<br>• 담임: 최지현 선생님, 하태현 선생님</div>
+    <div class="ot-box"><strong>⏰ 정규 수업 시간</strong><br>• 1교시 09:00~09:50 / 2교시 10:00~10:50 (문법영역)<br>• 3교시 11:00~11:50 / 4교시 12:00~12:50 (회화영역)</div>
+    <div class="ot-box"><strong>📝 주요 시험 및 행사</strong><br>• <strong>중간시험</strong>: 1/6(수) 문법·쓰기, 1/7(목) 듣기·말하기<br>• <strong>현장학습</strong>: 1/8(금)<br>• <strong>기말시험</strong>: 2/12(금) 문법, 2/15(월) 쓰기·듣기, 2/16(화) 말하기<br>• <strong>재시험</strong>: 2/19(금)</div>
+    <div class="ot-box"><strong>🏖️ 휴일 안내</strong><br>• 성균어학원 휴일: 2026. 12. 31.(목), 2027. 2. 5.(금)<br>• 설날 연휴: 2027. 2. 8.(월) ~ 2. 9.(화)</div>
+  </div>
+  <div id="ot-links" class="hidden">
+    <div class="ot-box"><strong>📚 3급 교재 &amp; MP3</strong><br>• 성균 한국어 3 (어휘·문법 / 듣기·말하기·읽기·쓰기)
+      <div class="ot-link-grid">
+        <a href="https://hawoopub01.cafe24.com/ebook/sungkyun_mp3_ebook/index.html" target="_blank" class="btn btn-primary btn-sm">🎧 교재 MP3</a>
+        <a href="https://ebook.kyobobook.co.kr" target="_blank" class="btn btn-secondary btn-sm">📱 교보 e-book</a>
+        <a href="http://ridibooks.com" target="_blank" class="btn btn-secondary btn-sm">📱 리디 e-book</a>
+      </div>
+    </div>
+    <div class="ot-box"><strong>💻 학교 포털 · 앱 로그인</strong><br>• <strong>SKKU Online</strong> (공지·자료·과제): ID <code>학번sli</code> / PW <code>생년월일 6자리</code><br>• <strong>GLS</strong> (출석률·성적·강의평가): ID <code>학번sli</code> / PW <code>생년월일 6자리</code><br>• <strong>KINGO-M 앱</strong> (학생증·도서관): ID <code>학번</code> / PW <code>YYMMDD</code>
+      <div class="ot-link-grid">
+        <a href="https://online.skku.edu" target="_blank" class="btn btn-pink btn-sm">🌐 SKKU Online</a>
+        <a href="https://mkingoinfo.skku.edu/gaiaM/nxuiM/ksli.html" target="_blank" class="btn btn-brown btn-sm">📊 GLS 바로가기</a>
+      </div>
+    </div>
+  </div>
+  <div id="ot-grade" class="hidden">
+    <div class="ot-box"><strong>🎓 수료(이수) 조건</strong><br>• 출석률 <strong>80% 이상</strong><br>• 모든 영역(문법·회화) <strong>70점 이상</strong><br>• 배점: 중간 40% + 기말 40% + 과제 10% + 태도 10%</div>
+    <div class="ot-box"><strong>⏱️ 출석·지각 규정</strong><br>• 지각 4회 = 1교시 결석<br>• 20분 이상 지각 또는 자리 이탈 = 결석</div>
+    <div class="ot-box"><strong>🏥 출석 인정(공결)</strong><br>• 질병·사고 진료/입원 (최대 5일, 미용 제외), 직계가족 경조사, 장학생 공식 행사, 천재지변<br>• 모든 증빙서류는 <strong>원본으로 2주 이내 제출</strong></div>
+    <div class="ot-warn"><strong>⚠️ 진단서 위조 주의</strong><br>병원 미방문 허위·위조 진단서 제출은 형사법 위반(사문서위조죄)이며 경고 대상입니다. (경고 2회 누적 시 제적)</div>
+  </div>
+  <div id="ot-rule" class="hidden">
+    <div class="ot-box"><strong>🔄 유급 및 재등록 불가</strong><br>• 출석률 <strong>60% 미만</strong>인 경우 다음 학기 재등록 불가<br>• 동일급 <strong>3회 이상 유급</strong> 시 차학기 재등록 불가<br>※ 2개 학기 경과 후 분반시험을 통해 재등록 가능</div>
+    <div class="ot-warn"><strong>🚫 제적 (재등록 불가)</strong><br>• <strong>무단 연속 결석 10일 이상</strong> 시 등록 취소 및 출입국관리사무소 신고<br>• 아래 사유로 행정실 공식 경고 2회 누적 또는 중대 사안 시 제적:<br>① 수업 방해 ② 허가 없는 불법 취업·아르바이트 ③ 폭력·약물·타인 피해 ④ 한국 법률 위반</div>
+  </div>
+</div></div>
 
 <div id="celebModal" class="modal-bg"><div class="modal-card celeb-modal">
   <img src="성균관대_01_2.jpg" style="width:120px;height:120px;object-fit:contain;">
@@ -436,6 +494,12 @@ let chipSortable=null,chatSortable=null;
 
 function getKstDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())}
 function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
+
+function openOtModal(){switchOtTab('sched');openModal('otModal')}
+function switchOtTab(tab){
+  ['sched','links','grade','rule'].forEach(t=>document.getElementById('ot-'+t).classList.toggle('hidden',t!==tab));
+  document.querySelectorAll('.ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.ot===tab));
+}
 
 async function init(){
   LESSONS.forEach(L=>{
@@ -583,6 +647,8 @@ function completeMission(key){
 }
 function renderHome(){
   if(!state.user)return;ensureTodayMissions();
+  const isFClass=String(state.user.className||'').toUpperCase().includes('F');
+  document.getElementById('fClassOtCard').classList.toggle('hidden',!isFClass);
   const g=Number(state.user.grapes||0),inB=g%BUNCH_GOAL,b=Math.floor(g/BUNCH_GOAL);
   document.getElementById('statStreak').textContent=state.user.streak||0;document.getElementById('statGrapes').textContent=`${inB}/${BUNCH_GOAL}`;
   document.getElementById('statShields').textContent=state.user.shields||0;document.getElementById('bunchCount').textContent=`${b} BUNCH`;
