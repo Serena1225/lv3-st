@@ -242,9 +242,9 @@
 
   <section id="tab-quiz" class="hidden">
     <div id="quizSetup"><div class="card">
-      <div class="lesson-bar"><select id="quizLessonSelect" class="lesson-select" onchange="onQuizSelectChange(this.value)"></select><button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px;white-space:nowrap;" onclick="startQuiz()">START</button></div>
-      <div class="card-hdr" style="margin-top:4px;"><span>🔥 집중 문법 카드</span></div>
-      <div class="cat-card-grid" id="focusCatCards"></div>
+      <select id="quizLessonSelect" class="hidden"></select>
+      <div id="quizMenuHdr" class="card-hdr" style="margin-bottom:10px;"></div>
+      <div id="focusCatCards"></div>
     </div></div>
     <div id="quizActive" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">
@@ -427,7 +427,7 @@ let state={
   classNames:['F반','G반'],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
   classStats:{},topWrongs:[],topHards:[],pendingUsers:[],
   regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
-  quizFilter:'L1',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
+  quizMenu:'main',quizFilter:'L1',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
   dlgSelected:[],dlgPool:[],builderQueue:[],builderIdx:0,selectedChips:[],
   fcQueue:[],fcCorrect:0,fcTotal:5,builderCorrect:0,quizQueue:[],quizIdx:0,quizCorrect:0,quizWrongs:[]
 };
@@ -674,17 +674,76 @@ function pickFcOpt(idx){
 function nextFcQuestion(){renderFlashcardQuiz()}
 
 function onQuizSelectChange(val){state.quizFilter=val;renderQuizCards()}
+function setQuizMenu(menu){state.quizMenu=menu;renderQuizCards()}
 function renderQuizCards(){
-  document.getElementById('quizLessonSelect').value=state.quizFilter.startsWith('L')?state.quizFilter:'ALL';
-  const cats=['ALL',...new Set(state.quizBank.map(q=>q.category).filter(Boolean))];
-  document.getElementById('focusCatCards').innerHTML=cats.map(c=>{
-    const cnt=c==='ALL'?state.quizBank.length:state.quizBank.filter(q=>q.category===c).length;
-    return `<button type="button" class="cat-card ${state.quizFilter===c?'active':''}" onclick="state.quizFilter='${c}';startQuiz();"><span class="cat-card-title">${c==='ALL'?'🔥 전체 랜덤':c}</span><span class="cat-card-cnt">${cnt}문제 →</span></button>`;
-  }).join('');
+  const menu=state.quizMenu||'main';
+  const hdr=document.getElementById('quizMenuHdr');
+  const box=document.getElementById('focusCatCards');
+  const HARD_CATS=['간접화법-평서','간접화법-의문','간접화법-명령','간접화법-청유','간접화법-축약','피동사','사동사','더니/았었더니','대화빈칸'];
+  const hardCnt=state.quizBank.filter(q=>HARD_CATS.includes(q.category)).length;
+  const midCnt=state.quizBank.filter(q=>Number(q.lesson)>=1&&Number(q.lesson)<=8).length;
+  const finalCnt=state.quizBank.filter(q=>Number(q.lesson)>=9&&Number(q.lesson)<=16).length;
+
+  if(menu==='main'){
+    hdr.innerHTML=`<span>✅ 문법 학습 선택</span><span style="font-size:11px;color:var(--muted);">총 ${state.quizBank.length}문제</span>`;
+    box.className='';
+    box.innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="cat-card" style="padding:16px 14px;" onclick="setQuizMenu('lesson')">
+          <span class="cat-card-title" style="font-size:15px;">📘 과별 문법 학습 (1과 ~ 16과)</span>
+          <span class="cat-card-cnt">단원별로 골라서 복습하기 →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setQuizMenu('hard')">
+          <span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 훈련</span>
+          <span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 · 대화빈칸 (${hardCnt}문제) →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setQuizMenu('exam')">
+          <span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 시험 복습</span>
+          <span class="cat-card-cnt">중간(1~8과) · 기말(9~16과) · 전체 모의고사 →</span>
+        </button>
+      </div>`;
+    return;
+  }
+
+  box.className='cat-card-grid';
+  if(menu==='lesson'){
+    hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>📘 과별 문법 학습</span>`;
+    box.innerHTML=LESSONS.map(L=>{
+      const cnt=state.quizBank.filter(q=>Number(q.lesson)===L.id).length;
+      return `<button type="button" class="cat-card" onclick="state.quizFilter='L${L.id}';startQuiz(8);"><span class="cat-card-title">${L.id}과 · ${L.title}</span><span class="cat-card-cnt">${cnt}문제 →</span></button>`;
+    }).join('');
+  }else if(menu==='hard'){
+    hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>🔥 어려운 문법 집중</span>`;
+    const list=HARD_CATS.filter(c=>state.quizBank.some(q=>q.category===c));
+    box.innerHTML=list.map(c=>{
+      const cnt=state.quizBank.filter(q=>q.category===c).length;
+      return `<button type="button" class="cat-card" onclick="state.quizFilter='${c}';startQuiz(8);"><span class="cat-card-title">${c}</span><span class="cat-card-cnt">${cnt}문제 →</span></button>`;
+    }).join('');
+  }else if(menu==='exam'){
+    hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>📝 중간 · 기말 시험 복습</span>`;
+    box.className='';
+    box.innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='MID';startQuiz(12);">
+          <span class="cat-card-title" style="font-size:14px;">📝 중간시험 복습 (1과 ~ 8과)</span>
+          <span class="cat-card-cnt">${midCnt}문제 중 12문제 랜덤 출제 →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='FINAL';startQuiz(12);">
+          <span class="cat-card-title" style="font-size:14px;">📝 기말시험 복습 (9과 ~ 16과)</span>
+          <span class="cat-card-cnt">${finalCnt}문제 중 12문제 랜덤 출제 →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="state.quizFilter='ALL';startQuiz(15);">
+          <span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 모의고사 (1과 ~ 16과)</span>
+          <span class="cat-card-cnt">전체 ${state.quizBank.length}문제 중 15문제 랜덤 출제 →</span>
+        </button>
+      </div>`;
+  }
 }
 function startQuiz(limitCount=8){
   let pool=state.quizBank;
-  if(state.quizFilter.startsWith('L')){const lid=Number(state.quizFilter.slice(1));pool=state.quizBank.filter(q=>Number(q.lesson)===lid)}
+  if(state.quizFilter==='MID')pool=state.quizBank.filter(q=>Number(q.lesson)>=1&&Number(q.lesson)<=8);
+  else if(state.quizFilter==='FINAL')pool=state.quizBank.filter(q=>Number(q.lesson)>=9&&Number(q.lesson)<=16);
+  else if(state.quizFilter.startsWith('L')){const lid=Number(state.quizFilter.slice(1));pool=state.quizBank.filter(q=>Number(q.lesson)===lid)}
   else if(state.quizFilter!=='ALL')pool=state.quizBank.filter(q=>q.category===state.quizFilter);
   if(!pool.length)pool=state.quizBank;
   state.quizQueue=[...pool].sort(()=>Math.random()-.5).slice(0,limitCount);
