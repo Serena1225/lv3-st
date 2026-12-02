@@ -760,8 +760,8 @@ function initFcQueue(){
   document.getElementById('fcLessonSelect').value=state.vocabLesson;
   let pool=state.vocabQuizBank.filter(q=>Number(q.lesson)===state.vocabLesson);
   if(!pool.length)pool=state.vocabQuizBank;
-  state.fcQueue=[...pool].sort(()=>Math.random()-.5).slice(0,5);
-  state.fcTotal=state.fcQueue.length||5;state.fcCorrect=0;
+  state.fcQueue=[...pool].sort(()=>Math.random()-.5).slice(0,10);
+  state.fcTotal=state.fcQueue.length||10;state.fcCorrect=0;
 }
 function renderFlashcardQuiz(){
   if(!state.fcQueue.length)initFcQueue();
