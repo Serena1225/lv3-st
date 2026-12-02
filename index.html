@@ -377,7 +377,7 @@
 </div></div>
 
 <div id="otModal" class="modal-bg" onclick="if(event.target===this) closeModal('otModal')"><div class="modal-card">
-  <div class="card-hdr"><span>📋 2026-4학기 3급 F반 오리엔테이션</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('otModal')">✕</button></div>
+  <div class="card-hdr"><span>📋 2026-4학기 3급 오리엔테이션</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('otModal')">✕</button></div>
   <div class="ot-tabs">
     <button type="button" class="ot-tab active" data-ot="sched" onclick="switchOtTab('sched')">일정·시간</button>
     <button type="button" class="ot-tab" data-ot="links" onclick="switchOtTab('links')">링크·앱</button>
@@ -385,7 +385,7 @@
     <button type="button" class="ot-tab" data-ot="rule" onclick="switchOtTab('rule')">유급·제적</button>
   </div>
   <div id="ot-sched">
-    <div class="ot-box"><strong>📅 학기 및 선생님</strong><br>• 기간: 2026. 12. 2.(수) ~ 2027. 2. 17.(수)<br>• 담임: 최지현 선생님, 하태현 선생님</div>
+    <div class="ot-box"><strong>📅 2026학년도 4학기 일정</strong><br>• 기간: 2026. 12. 2.(수) ~ 2027. 2. 17.(수)<br>• 대상: 성균어학원 한국어학당 3급 전체 (오전반)</div>
     <div class="ot-box"><strong>⏰ 정규 수업 시간</strong><br>• 1교시 09:00~09:50 / 2교시 10:00~10:50 (문법영역)<br>• 3교시 11:00~11:50 / 4교시 12:00~12:50 (회화영역)</div>
     <div class="ot-box"><strong>📝 주요 시험 및 행사</strong><br>• <strong>중간시험</strong>: 1/6(수) 문법·쓰기, 1/7(목) 듣기·말하기<br>• <strong>현장학습</strong>: 1/8(금)<br>• <strong>기말시험</strong>: 2/12(금) 문법, 2/15(월) 쓰기·듣기, 2/16(화) 말하기<br>• <strong>재시험</strong>: 2/19(금)</div>
     <div class="ot-box"><strong>🏖️ 휴일 안내</strong><br>• 성균어학원 휴일: 2026. 12. 31.(목), 2027. 2. 5.(금)<br>• 설날 연휴: 2027. 2. 8.(월) ~ 2. 9.(화)</div>
@@ -727,8 +727,6 @@ function completeMission(key){
 function renderHome(){
   if(!state.user)return;ensureTodayMissions();
   const normCls=normalizeClass(state.user.className);
-  const isFClass=normCls==='F반';
-  document.getElementById('fClassOtCard').classList.toggle('hidden',!isFClass);
   const g=Number(state.user.grapes||0),inB=g%BUNCH_GOAL,b=Math.floor(g/BUNCH_GOAL);
   document.getElementById('statStreak').textContent=state.user.streak||0;document.getElementById('statGrapes').textContent=`${inB}/${BUNCH_GOAL}`;
   document.getElementById('statShields').textContent=state.user.shields||0;document.getElementById('bunchCount').textContent=`${b} BUNCH`;
