@@ -309,9 +309,9 @@
 
   <section id="tab-builder" class="hidden">
     <div id="builderSetup" class="card">
-      <div class="lesson-bar"><select id="builderLessonSelect" class="lesson-select" onchange="onBuilderSelectChange(this.value)"></select><button type="button" class="btn btn-pink btn-sm" style="padding:8px 12px;white-space:nowrap;" onclick="startBuilder(state.builderFilter)">START</button></div>
-      <div class="card-hdr" style="margin-top:4px;"><span>🧩 문장 만들기 카드 선택</span></div>
-      <div class="cat-card-grid" id="builderCatCards"></div>
+      <select id="builderLessonSelect" class="hidden"></select>
+      <div id="builderMenuHdr" class="card-hdr" style="margin-bottom:10px;"></div>
+      <div id="builderCatCards"></div>
     </div>
     <div id="builderActive" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -912,18 +912,77 @@ function nextQuizQuestion(){
 function resetQuizUI(){document.getElementById('quizActive').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');document.getElementById('quizSetup').classList.remove('hidden')}
 
 function onBuilderSelectChange(val){state.builderFilter=val;renderBuilderCards()}
+function setBuilderMenu(menu){state.builderMenu=menu;renderBuilderCards()}
 function renderBuilderCards(){
-  document.getElementById('builderLessonSelect').value=state.builderFilter.startsWith('L')?state.builderFilter:'ALL';
-  const cats=['ALL',...new Set(state.builderBank.map(b=>b.category).filter(Boolean))];
-  document.getElementById('builderCatCards').innerHTML=cats.map(c=>{
-    const cnt=c==='ALL'?state.builderBank.length:state.builderBank.filter(b=>b.category===c).length;
-    return `<button type="button" class="cat-card ${state.builderFilter===c?'active':''}" onclick="startBuilder('${c}')"><span class="cat-card-title">${c==='ALL'?'🧩 전체 랜덤':c}</span><span class="cat-card-cnt">${cnt}문장 →</span></button>`;
-  }).join('');
+  const menu=state.builderMenu||'main';
+  const hdr=document.getElementById('builderMenuHdr');
+  const box=document.getElementById('builderCatCards');
+  const HARD_CATS=['간접화법-평서','간접화법-의문','간접화법-명령','간접화법-청유','간접화법-축약','피동사','사동사','더니/았었더니'];
+  const hardCnt=state.builderBank.filter(b=>HARD_CATS.includes(b.category)).length;
+  const midCnt=state.builderBank.filter(b=>Number(b.lesson)>=1&&Number(b.lesson)<=8).length;
+  const finalCnt=state.builderBank.filter(b=>Number(b.lesson)>=9&&Number(b.lesson)<=16).length;
+
+  if(menu==='main'){
+    hdr.innerHTML=`<span>🧩 문장 만들기 선택</span><span style="font-size:11px;color:var(--muted);">총 ${state.builderBank.length}문장</span>`;
+    box.className='';
+    box.innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="cat-card" style="padding:16px 14px;" onclick="setBuilderMenu('lesson')">
+          <span class="cat-card-title" style="font-size:15px;">📘 과별 문장 만들기 (1과 ~ 16과)</span>
+          <span class="cat-card-cnt">단원별로 골라서 문장 배열하기 →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setBuilderMenu('hard')">
+          <span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 문장 만들기</span>
+          <span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 (${hardCnt}문장) →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setBuilderMenu('exam')">
+          <span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 문장 복습</span>
+          <span class="cat-card-cnt">중간(1~8과) · 기말(9~16과) · 전체 랜덤 →</span>
+        </button>
+      </div>`;
+    return;
+  }
+
+  box.className='cat-card-grid';
+  if(menu==='lesson'){
+    hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setBuilderMenu('main')">← 카테고리</button><span>📘 과별 문장 만들기</span>`;
+    box.innerHTML=LESSONS.map(L=>{
+      const cnt=state.builderBank.filter(b=>Number(b.lesson)===L.id).length;
+      return `<button type="button" class="cat-card" onclick="startBuilder('L${L.id}')"><span class="cat-card-title">${L.id}과 · ${L.title}</span><span class="cat-card-cnt">${cnt}문장 →</span></button>`;
+    }).join('');
+  }else if(menu==='hard'){
+    hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setBuilderMenu('main')">← 카테고리</button><span>🔥 어려운 문법 집중</span>`;
+    const list=HARD_CATS.filter(c=>state.builderBank.some(b=>b.category===c));
+    box.innerHTML=list.map(c=>{
+      const cnt=state.builderBank.filter(b=>b.category===c).length;
+      return `<button type="button" class="cat-card" onclick="startBuilder('${c}')"><span class="cat-card-title">${c}</span><span class="cat-card-cnt">${cnt}문장 →</span></button>`;
+    }).join('');
+  }else if(menu==='exam'){
+    hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setBuilderMenu('main')">← 카테고리</button><span>📝 중간 · 기말 문장 복습</span>`;
+    box.className='';
+    box.innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="cat-card" style="padding:15px 14px;" onclick="startBuilder('MID')">
+          <span class="cat-card-title" style="font-size:14px;">📝 중간시험 범위 (1과 ~ 8과)</span>
+          <span class="cat-card-cnt">${midCnt}문장 랜덤 출제 →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:15px 14px;" onclick="startBuilder('FINAL')">
+          <span class="cat-card-title" style="font-size:14px;">📝 기말시험 범위 (9과 ~ 16과)</span>
+          <span class="cat-card-cnt">${finalCnt}문장 랜덤 출제 →</span>
+        </button>
+        <button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="startBuilder('ALL')">
+          <span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 랜덤 (1과 ~ 16과)</span>
+          <span class="cat-card-cnt">전체 ${state.builderBank.length}문장 랜덤 출제 →</span>
+        </button>
+      </div>`;
+  }
 }
 function showBuilderSetup(){document.getElementById('builderActive').classList.add('hidden');document.getElementById('builderSetup').classList.remove('hidden');renderBuilderCards()}
 function startBuilder(filterVal){
   state.builderFilter=filterVal;let list=state.builderBank;
-  if(filterVal.startsWith('L')){const lid=Number(filterVal.slice(1));list=state.builderBank.filter(b=>Number(b.lesson)===lid)}
+  if(filterVal==='MID')list=state.builderBank.filter(b=>Number(b.lesson)>=1&&Number(b.lesson)<=8);
+  else if(filterVal==='FINAL')list=state.builderBank.filter(b=>Number(b.lesson)>=9&&Number(b.lesson)<=16);
+  else if(filterVal.startsWith('L')){const lid=Number(filterVal.slice(1));list=state.builderBank.filter(b=>Number(b.lesson)===lid)}
   else if(filterVal!=='ALL')list=state.builderBank.filter(b=>b.category===filterVal);
   if(!list.length)list=state.builderBank;
   state.builderQueue=[...list].sort(()=>Math.random()-.5);state.builderIdx=0;
