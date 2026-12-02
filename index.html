@@ -110,8 +110,6 @@
   .vocab-tr{font-size:11.5px;color:var(--purple);font-weight:700;margin-top:3px;line-height:1.3}.vocab-tr.tap{color:var(--muted);cursor:pointer;text-decoration:underline}
   .vocab-acts{display:flex;justify-content:flex-end;gap:4px;padding-top:4px;border-top:1px dashed var(--border)}
   .vocab-acts .btn-sm{padding:4px 8px;font-size:12px;border-radius:9px}
-  .fc-card{border-radius:22px;padding:24px 18px;text-align:center;border:2px solid var(--purple);background:linear-gradient(180deg,#FFF 0%,#F5F3FF 100%);box-shadow:0 6px 0 var(--purple-soft);margin-bottom:14px}
-  .fc-native{font-size:23px;font-weight:900;color:var(--brown)}
   .duo-prompt{background:var(--surface2);border:2px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
   .duo-tag{font-size:11px;font-weight:900;color:var(--pink);margin-bottom:5px;display:inline-block}
   .duo-text{font-size:16px;font-weight:800;color:var(--brown);line-height:1.6;white-space:pre-line}
@@ -266,8 +264,16 @@
 
   <section id="tab-flashcard" class="hidden">
     <div class="card">
-      <div class="card-hdr"><span>🃏 VOCAB (<span id="fcProgressTxt">0/5</span>)</span><button type="button" class="btn btn-secondary btn-sm" onclick="goTab('vocab')">★ LIST</button></div>
-      <div class="fc-card"><div class="fc-native" id="fcNativeWord"></div></div>
+      <div class="lesson-bar">
+        <select id="fcLessonSelect" class="lesson-select" onchange="state.vocabLesson=Number(this.value);initFcQueue();renderFlashcardQuiz();"></select>
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:8px 11px;white-space:nowrap;" onclick="goTab('vocab')">📖 LIST</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">
+        <span id="fcLessonTag" style="color:var(--purple);">1과 어휘 퀴즈</span>
+        <span id="fcProgressTxt">0 / 5</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="fcProgress"></div></div>
+      <div class="duo-prompt"><div class="duo-text" id="fcQuestionText"></div></div>
       <div id="fcOptions"></div>
       <div id="fcFeedback" class="feedback-bar hidden"></div>
       <button type="button" id="fcNextBtn" class="btn btn-primary btn-full hidden" style="margin-top:10px;" onclick="nextFcQuestion()">NEXT →</button>
@@ -341,7 +347,7 @@
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="home" onclick="goTab('home')"><span class="nav-icon">🍇</span>홈</button>
   <button type="button" class="nav-btn" data-tab="vocab" onclick="goTab('vocab')"><span class="nav-icon">📖</span>어휘</button>
-  <button type="button" class="nav-btn" data-tab="flashcard" onclick="goTab('flashcard')"><span class="nav-icon">🃏</span>카드</button>
+  <button type="button" class="nav-btn" data-tab="flashcard" onclick="goTab('flashcard')"><span class="nav-icon">🃏</span>퀴즈</button>
   <button type="button" class="nav-btn" data-tab="quiz" onclick="goTab('quiz')"><span class="nav-icon">✅</span>문법</button>
   <button type="button" class="nav-btn" data-tab="builder" onclick="goTab('builder')"><span class="nav-icon">🧩</span>문장</button>
   <button type="button" class="nav-btn" data-tab="dialogue" onclick="goTab('dialogue')"><span class="nav-icon">💬</span>대화</button>
@@ -437,7 +443,7 @@
     <div id="pendingUsersList" style="font-size:12px;color:var(--brown);">불러오는 중...</div>
   </div>
   <div style="background:#ECFDF5;border:2px solid #A7F3D0;padding:12px;border-radius:16px;margin-bottom:12px;">
-    <div style="font-size:12px;font-weight:900;color:#065F46;margin-bottom:6px;">👥 승인된 학생 명단 (F반 / G반)</div>
+    <div style="font-size:12px;font-weight:900;color:#065F46;margin-bottom:6px;">👥 학생별 학습 현황 (F반 / G반)</div>
     <div id="approvedUsersList" style="font-size:11.5px;color:var(--brown);line-height:1.5;">불러오는 중...</div>
   </div>
   <div style="background:var(--surface2);padding:12px;border-radius:16px;margin-bottom:12px;">
@@ -460,7 +466,7 @@
   <div style="background:var(--surface2);padding:14px;border-radius:16px;margin-bottom:12px;">
     <div style="font-size:13px;font-weight:900;color:var(--purple);margin-bottom:8px;">1. AI 변형 문제 프롬프트 복사</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
-      <select id="admTargetType"><option value="quiz">문법·읽기 객관식</option><option value="builder">문장 만들기 배열</option><option value="dialogue">대화 순서 배열</option></select>
+      <select id="admTargetType"><option value="vocab">어휘 객관식</option><option value="quiz">문법·읽기 객관식</option><option value="builder">문장 만들기 배열</option><option value="dialogue">대화 순서 배열</option></select>
       <select id="admCatSelect"><option value="간접화법-평서">간접화법-평서</option><option value="간접화법-의문">간접화법-의문</option><option value="간접화법-명령">간접화법-명령</option><option value="간접화법-청유">간접화법-청유</option><option value="간접화법-축약">간접화법-축약</option><option value="피동사">피동사</option><option value="사동사">사동사</option><option value="더니/았었더니">더니/았었더니</option><option value="대화빈칸">대화빈칸</option></select>
     </div>
     <button type="button" class="btn btn-brown btn-sm btn-full" onclick="copyAiPrompt()">📋 AI 프롬프트 복사</button>
@@ -468,16 +474,17 @@
   <div style="background:var(--surface2);padding:14px;border-radius:16px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:13px;font-weight:900;color:var(--pink);">2. JSON 바로 반영</span><span id="admCountInfo" style="font-size:11px;color:var(--muted);font-weight:800;"></span></div>
     <textarea id="admJsonInput" rows="4" placeholder="JSON 배열 [...] 붙여넣기"></textarea>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px;">
-      <button type="button" class="btn btn-primary btn-sm" onclick="saveToSheet('quiz')">☁️ 문법</button>
-      <button type="button" class="btn btn-brown btn-sm" onclick="saveToSheet('builder')">☁️ 문장</button>
-      <button type="button" class="btn btn-pink btn-sm" onclick="saveToSheet('dialogue')">☁️ 대화</button>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;">
+      <button type="button" class="btn btn-secondary btn-sm" style="padding:7px 4px;" onclick="saveToSheet('vocab')">☁️ 어휘</button>
+      <button type="button" class="btn btn-primary btn-sm" style="padding:7px 4px;" onclick="saveToSheet('quiz')">☁️ 문법</button>
+      <button type="button" class="btn btn-brown btn-sm" style="padding:7px 4px;" onclick="saveToSheet('builder')">☁️ 문장</button>
+      <button type="button" class="btn btn-pink btn-sm" style="padding:7px 4px;" onclick="saveToSheet('dialogue')">☁️ 대화</button>
     </div>
   </div>
 </div></div>
 
 <script>
-const GAS_URL='여기에_현재_사용중인_GAS_URL_붙여넣기';
+const GAS_URL='https://script.google.com/macros/s/AKfycbwj1ORQctq6plSpZKCfC8AQheVaG4fekEgcCH-94csQ3Wbm7DdV9f1VtnyUfmYdxM6-Yg/exec';
 const BUNCH_GOAL=35,BATTLE_GOAL=350;
 const AVATARS=['성균관대_33.jpg','성균관대_34.jpg','성균관대_35_2.jpg','성균관대_36_2.jpg','성균관대_37.jpg','성균관대_01_2.jpg','성균관대_02_2.jpg'];
 const LANGUAGES=[{code:'en',label:'English'},{code:'zh-CN',label:'中文'},{code:'ja',label:'日本語'},{code:'vi',label:'Tiếng Việt'},{code:'th',label:'ภาษาไทย'},{code:'mn',label:'Монгол'},{code:'my',label:'မြန်မာ'},{code:'ko',label:'한국어'}];
@@ -509,6 +516,13 @@ const LESSONS=[
   {id:16,title:"문화 차이",grammars:[{p:"V+고 말다",ko:"원치 않던 결과 발생",ex:"긴장해서 결국 실수하고 말았어요."},{p:"V+나 / A+(으)ㄴ가 보다",ko:"상황 보고 짐작",ex:"입이 귀에 걸린 걸 보니 좋은 일이 있나 봐요."},{p:"V+곤 하다",ko:"반복되는 습관",ex:"설날에는 가족들과 윷놀이를 하곤 해요."},{p:"V+는 대로",ko:"똑같이 또는 곧바로",ex:"제가 하는 대로 따라 해 보세요."}],vocab:["손이 크다","발이 넓다","눈이 높다","편견","인심"]}
 ];
 
+const DEFAULT_VOCAB_QUIZ=[
+  {lesson:1,question:"이번 학기에 한국 친구들과 많이 (   ) 싶어서 동아리에 들었어요.",options:["교류하고","토론하고","배달하고","지원하고"],answer:0,explanation:"서로 사귀고 어울리며 생각을 나누는 것은 '교류하다'입니다."},
+  {lesson:1,question:"동아리 정기 모임에 꼭 (   ) 회장님께 미리 연락했어요.",options:["가입하려고","참석하려고","연착하려고","반납하려고"],answer:1,explanation:"모임이나 행사에 나가 자리를 함께하는 것은 '참석하다'입니다."},
+  {lesson:2,question:"무슨 일을 하면 좋을지 몰라서 학교에서 (   )을/를 받아 봤어요.",options:["건강검진","사용설명서","적성검사","청첩장"],answer:2,explanation":"자신의 흥미와 능력을 알아보는 검사는 '적성검사'입니다."},
+  {lesson:2,question:"서류 심사에 합격해서 다음 주에 회사 (   )을/를 보러 가요.",options:["보증금","관리비","차례","면접"],answer:3,explanation":"회사가 지원자를 직접 만나 질문하고 평가하는 절차는 '면접'입니다."},
+  {lesson:3,question:"원룸 계약을 할 때는 매달 내는 (   ) 말고도 보증금이 필요해요.",options:["월세","축의금","수리비","장학금"],answer:0,explanation":"집을 빌려 쓰고 매달 내는 집세는 '월세'입니다."}
+];
 const DEFAULT_QUIZ=[
   {lesson:1,category:"간접화법-평서",question:"가: 지훈 씨가 오늘 모임에 온대요?\n나: 아니요, 감기에 걸려서 집에서 (   ) 했어요.",options:["쉰다고","쉬다고","쉬는다고","쉬라고"],answer:0,explanation:"받침 없는 동사 '쉬다'의 평서문 간접화법은 '-ㄴ다고 하다'입니다."}
 ];
@@ -523,7 +537,7 @@ let state={
   user:JSON.parse(localStorage.getItem('skku3_user')||'null'),
   flashcards:JSON.parse(localStorage.getItem('skku3_fc')||'[]'),
   confidence:JSON.parse(localStorage.getItem('skku3_conf')||'{}'),
-  classNames:['F반','G반'],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
+  classNames:['F반','G반'],vocabQuizBank:[...DEFAULT_VOCAB_QUIZ],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
   classStats:{},topWrongs:[],topHards:[],pendingUsers:[],approvedUsers:[],
   regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
   quizMenu:'main',quizFilter:'L1',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
@@ -553,6 +567,7 @@ async function init(){
   const filterOpts=`<option value="ALL">🔥 전체 단원</option>`+LESSONS.map(l=>`<option value="L${l.id}">📘 ${l.id}과 · ${l.title}</option>`).join('');
   document.getElementById('homeLessonSelect').innerHTML=lessonOpts;
   document.getElementById('vocabLessonSelect').innerHTML=lessonOpts;
+  document.getElementById('fcLessonSelect').innerHTML=lessonOpts;
   document.getElementById('dlgLessonSelect').innerHTML=LESSONS.map(l=>`<option value="${l.id}">💬 ${l.id}과 · ${l.title}</option>`).join('');
   document.getElementById('quizLessonSelect').innerHTML=filterOpts;
   document.getElementById('builderLessonSelect').innerHTML=filterOpts;
@@ -582,6 +597,7 @@ async function loadFromSheet(){
     if(res.ok){
       if(res.data){
         if(Array.isArray(res.data.classNames)&&res.data.classNames.length>=2)state.classNames=res.data.classNames;
+        if(Array.isArray(res.data.vocab)&&res.data.vocab.length)state.vocabQuizBank=res.data.vocab;
         if(Array.isArray(res.data.quiz)&&res.data.quiz.length)state.quizBank=res.data.quiz;
         if(Array.isArray(res.data.builder)&&res.data.builder.length)state.builderBank=res.data.builder;
         if(Array.isArray(res.data.dialogue)&&res.data.dialogue.length)state.dialogueBank=res.data.dialogue;
@@ -647,7 +663,7 @@ async function doRegister(){
   }catch(e){toast('서버 연결 오류')}
 }
 function logout(){if(!confirm('로그아웃할까요?'))return;state.user=null;localStorage.removeItem('skku3_user');document.getElementById('authScreen').classList.remove('hidden')}
-function changeLang(l){if(!state.user)return;state.user.lang=l;saveUser();renderVocabList();renderFlashcardQuiz()}
+function changeLang(l){if(!state.user)return;state.user.lang=l;saveUser();renderVocabList()}
 function goTab(tab){
   ['home','vocab','flashcard','quiz','builder','dialogue'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
@@ -741,45 +757,43 @@ function toggleStar(ko,lessonId){const i=state.flashcards.findIndex(f=>f.ko===ko
 function speakKo(t,pitch=1){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.92;u.pitch=pitch;speechSynthesis.speak(u)}
 
 function initFcQueue(){
-  const todayL=LESSONS.find(l=>l.id===state.vocabLesson);
-  const base=state.flashcards.length>=5?[...state.flashcards]:todayL.vocab.map(v=>({ko:v[0],v}));
-  state.fcQueue=base.sort(()=>Math.random()-.5).slice(0,5);
+  document.getElementById('fcLessonSelect').value=state.vocabLesson;
+  let pool=state.vocabQuizBank.filter(q=>Number(q.lesson)===state.vocabLesson);
+  if(!pool.length)pool=state.vocabQuizBank;
+  state.fcQueue=[...pool].sort(()=>Math.random()-.5).slice(0,5);
   state.fcTotal=state.fcQueue.length||5;state.fcCorrect=0;
 }
-async function renderFlashcardQuiz(){
+function renderFlashcardQuiz(){
   if(!state.fcQueue.length)initFcQueue();
-  if(!state.fcQueue.length)return;
-  document.getElementById('fcProgressTxt').textContent=`${state.fcCorrect}/${state.fcTotal}`;
-  const item=state.fcQueue[0],lang=(state.user&&state.user.lang)||'en';
-  const quizLang=lang==='ko'?'en':lang;
-  const nativeEl=document.getElementById('fcNativeWord');
-  const cached=expCache[`${quizLang}:${item.ko}`];
-  nativeEl.textContent=cached||'번역 불러오는 중...';
-  if(!cached){
-    const fetched=await getLocalizedExp(item.ko,quizLang);
-    if(state.fcQueue[0]&&state.fcQueue[0].ko===item.ko)nativeEl.textContent=fetched;
-  }
-  const allKo=[...new Set(LESSONS.flatMap(l=>l.vocab.map(x=>x[0])))].filter(k=>k!==item.ko);
-  const distractors=allKo.sort(()=>Math.random()-.5).slice(0,3);
-  const opts=[item.ko,...distractors].sort(()=>Math.random()-.5);
-  state._fcOpts=opts;state._fcAns=opts.indexOf(item.ko);
-  document.getElementById('fcOptions').innerHTML=opts.map((o,i)=>`<button type="button" class="opt-btn" id="fcopt_${i}" onclick="pickFcOpt(${i})">${i+1}. ${o}</button>`).join('');
+  const q=state.fcQueue[0];if(!q)return;
+  document.getElementById('fcLessonTag').textContent=`${q.lesson}과 어휘 객관식`;
+  document.getElementById('fcProgressTxt').textContent=`CLEAR ${state.fcCorrect} / ${state.fcTotal}`;
+  document.getElementById('fcProgress').style.width=`${Math.min(100,Math.round((state.fcCorrect/state.fcTotal)*100))}%`;
+  document.getElementById('fcQuestionText').innerHTML=q.question.replace(/\(\s*\)/g,'<span class="blank-box"></span>');
+  document.getElementById('fcOptions').innerHTML=q.options.map((o,i)=>`<button type="button" class="opt-btn" id="fcopt_${i}" onclick="pickFcOpt(${i})">${i+1}. ${o}</button>`).join('');
   document.getElementById('fcFeedback').classList.add('hidden');document.getElementById('fcNextBtn').classList.add('hidden');
 }
-function pickFcOpt(idx){
+async function pickFcOpt(idx){
   document.querySelectorAll('#fcOptions .opt-btn').forEach(b=>b.disabled=true);
   const fb=document.getElementById('fcFeedback');fb.classList.remove('hidden','ok','no');
-  const cur=state.fcQueue.shift();
-  if(idx===state._fcAns){
-    document.getElementById('fcopt_'+idx).classList.add('correct');fb.classList.add('ok');fb.innerHTML=`⭕ ${state._fcOpts[idx]}`;speakKo(state._fcOpts[idx]);
-    state.fcCorrect++;document.getElementById('fcProgressTxt').textContent=`${state.fcCorrect}/${state.fcTotal}`;
+  const q=state.fcQueue.shift(),expId='fcexp_'+Date.now();
+  if(idx===q.answer){
+    document.getElementById('fcopt_'+idx).classList.add('correct');fb.classList.add('ok');
+    fb.innerHTML=`⭕ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span>`;
+    speakKo(q.options[q.answer]);
+    state.fcCorrect++;
+    document.getElementById('fcProgressTxt').textContent=`CLEAR ${state.fcCorrect} / ${state.fcTotal}`;
+    document.getElementById('fcProgress').style.width=`${Math.min(100,Math.round((state.fcCorrect/state.fcTotal)*100))}%`;
     if(state.fcCorrect>=Math.ceil(state.fcTotal*.8))completeMission('vocab');
   }else{
-    document.getElementById('fcopt_'+idx).classList.add('wrong');document.getElementById('fcopt_'+state._fcAns).classList.add('correct');
-    state.fcQueue.push(cur);logStatToSheet('logWrong','v_'+cur.ko,`[어휘] ${cur.ko}`);
-    fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ → <strong>${state._fcOpts[state._fcAns]}</strong></div></div>`;
+    document.getElementById('fcopt_'+idx).classList.add('wrong');document.getElementById('fcopt_'+q.answer).classList.add('correct');
+    state.fcQueue.push(q);
+    logStatToSheet('logWrong',`vq_${q.lesson}_${q.options[q.answer]}`,`[어휘/${q.lesson}과] ${q.options[q.answer]}`);
+    fb.classList.add('no');
+    fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span></div></div>`;
   }
   document.getElementById('fcNextBtn').classList.remove('hidden');
+  const translated=await getLocalizedExp(q.explanation||'');const expEl=document.getElementById(expId);if(expEl)expEl.textContent=translated;
 }
 function nextFcQuestion(){renderFlashcardQuiz()}
 
@@ -990,7 +1004,7 @@ function openAdminAuth(){document.getElementById('adminPwInput').value='';openMo
 async function verifyAdmin(){
   if(document.getElementById('adminPwInput').value==='1225'){
     closeModal('adminAuthModal');document.getElementById('admClass1').value=state.classNames[0];document.getElementById('admClass2').value=state.classNames[1];
-    document.getElementById('admCountInfo').textContent=`문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
+    document.getElementById('admCountInfo').textContent=`어휘 ${state.vocabQuizBank.length} · 문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
     openModal('adminModal');await loadFromSheet();renderPendingList();renderApprovedList();
     document.getElementById('topHardsList').innerHTML=state.topHards.length?state.topHards.map((h,i)=>`<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join(''):'기록 없음';
     document.getElementById('topWrongsList').innerHTML=state.topWrongs.length?state.topWrongs.map((w,i)=>`<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join(''):'기록 없음';
@@ -1008,11 +1022,22 @@ function renderPendingList(){
 function renderApprovedList(){
   const el=document.getElementById('approvedUsersList');
   if(!state.approvedUsers.length){el.innerHTML='승인된 학생이 없습니다.';return}
-  const fList=state.approvedUsers.filter(u=>u.className==='F반');
-  const gList=state.approvedUsers.filter(u=>u.className==='G반');
-  const etcList=state.approvedUsers.filter(u=>u.className!=='F반'&&u.className!=='G반');
-  const fmt=arr=>arr.length?arr.map(u=>`${u.name}(${u.grapes}🍇)`).join(', '):'없음';
-  el.innerHTML=`<div><strong style="color:var(--purple-dark);">F반 (${fList.length}명):</strong> ${fmt(fList)}</div><div style="margin-top:4px;"><strong style="color:var(--pink-dark);">G반 (${gList.length}명):</strong> ${fmt(gList)}</div>${etcList.length?`<div style="margin-top:4px;"><strong>기타 (${etcList.length}명):</strong> ${fmt(etcList)}</div>`:''}`;
+  const today=getKstDate();
+  const sorted=[...state.approvedUsers].sort((a,b)=>a.className.localeCompare(b.className)||b.grapes-a.grapes);
+  el.innerHTML=`<table class="sched-tbl" style="background:#FFF;border-radius:10px;overflow:hidden;">
+    <thead><tr><th>이름(반)</th><th>오늘 미션</th><th>🍇/🔥</th><th>단원</th></tr></thead>
+    <tbody>${sorted.map(u=>{
+      const isToday=u.missionDate===today;
+      const m=isToday&&(u.missions||{});
+      const mTxt=`${m&&m.vocab?'🃏':'▫️'}${m&&m.quiz?'✅':'▫️'}${m&&m.builder?'🧩':'▫️'}`;
+      return `<tr>
+        <td><strong>${u.name}</strong><br><span class="dt">${u.className}</span></td>
+        <td style="font-size:13px;">${mTxt}</td>
+        <td><strong>${u.grapes}</strong>🍇 / ${u.streak||0}🔥</td>
+        <td>${u.todayLesson||1}과</td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
 }
 async function handleApprove(id,status){
   toast('처리 중...');
@@ -1037,18 +1062,18 @@ function adminResetMission(){if(!state.user)return toast('로그인 후 사용')
 function adminAddGrape(n){if(!state.user)return toast('로그인 후 사용');state.user.grapes=Math.max(0,Number(state.user.grapes||0)+n);saveUser();renderHome();toast(`🍇 ${state.user.grapes}`)}
 function copyAiPrompt(){
   const type=document.getElementById('admTargetType').value,cat=document.getElementById('admCatSelect').value;
-  let prompt=type==='quiz'?`성균어학원 한국어 3급 [${cat}] 집중 훈련용 새로운 변형 객관식 문제 10개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","question":"...","options":["보기1","보기2","보기3","보기4"],"answer":0,"explanation":"'문법표현'은 작은따옴표로 묶고 짧은 한국어 해설 작성"}]`:type==='builder'?`성균어학원 한국어 3급 [${cat}] 문장 만들기 배열 문제 10개를 만들어 줘. 불필요한 오답 블록(dist) 4개씩 포함해서 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","prompt":"(화자 → 청자)\\n\\"직접화법 문장\\"","tokens":["정답","어절","배열"],"dist":["오답1","오답2","오답3","오답4"]}]`:`성균어학원 한국어 3급 1~16과 주제에 맞는 자연스러운 4~5줄 대화 순서 배열 문제 5개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"title":"1과 · 주제","avA":"성균관대_33.jpg","avB":"성균관대_34.jpg","lines":[{"sp":"A","text":"1번 문장"},{"sp":"B","text":"2번 문장"},{"sp":"A","text":"3번 문장"},{"sp":"B","text":"4번 문장"}]}]`;
+  let prompt=type==='vocab'?`성균어학원 한국어 3급 어휘 빈칸 객관식 문제 20개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"question":"문맥 빈칸 (   ) 문장","options":["보기1","보기2","보기3","보기4"],"answer":0,"explanation":"'어휘'의 짧은 한국어 해설"}]`:type==='quiz'?`성균어학원 한국어 3급 [${cat}] 집중 훈련용 새로운 변형 객관식 문제 10개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","question":"...","options":["보기1","보기2","보기3","보기4"],"answer":0,"explanation":"'문법표현'은 작은따옴표로 묶고 짧은 한국어 해설 작성"}]`:type==='builder'?`성균어학원 한국어 3급 [${cat}] 문장 만들기 배열 문제 10개를 만들어 줘. 불필요한 오답 블록(dist) 4개씩 포함해서 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"category":"${cat}","prompt":"(화자 → 청자)\\n\\"직접화법 문장\\"","tokens":["정답","어절","배열"],"dist":["오답1","오답2","오답3","오답4"]}]`:`성균어학원 한국어 3급 1~16과 주제에 맞는 자연스러운 4~5줄 대화 순서 배열 문제 5개를 만들어 줘. 아래 JSON 배열 형식만 출력해 줘:\n[{"lesson":1,"title":"1과 · 주제","avA":"성균관대_33.jpg","avB":"성균관대_34.jpg","lines":[{"sp":"A","text":"1번 문장"},{"sp":"B","text":"2번 문장"},{"sp":"A","text":"3번 문장"},{"sp":"B","text":"4번 문장"}]}]`;
   navigator.clipboard.writeText(prompt);toast('AI 프롬프트 복사 완료!');
 }
 async function saveToSheet(key){
   let added;try{added=JSON.parse(document.getElementById('admJsonInput').value.trim());if(!Array.isArray(added))throw new Error()}catch(e){return toast('JSON 배열 형식을 확인하세요.')}
-  const merged=key==='quiz'?state.quizBank.concat(added):key==='builder'?state.builderBank.concat(added):state.dialogueBank.concat(added);
+  const merged=key==='vocab'?state.vocabQuizBank.concat(added):key==='quiz'?state.quizBank.concat(added):key==='builder'?state.builderBank.concat(added):state.dialogueBank.concat(added);
   toast('구글 시트에 저장 중...');
   try{
     const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:'1225',key,items:merged})}).then(r=>r.json());
     if(!res.ok)return toast(res.error||'저장 실패');
-    if(key==='quiz'){state.quizBank=merged;renderQuizCards()}else if(key==='builder'){state.builderBank=merged;renderBuilderCards()}else state.dialogueBank=merged;
-    document.getElementById('admJsonInput').value='';document.getElementById('admCountInfo').textContent=`문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
+    if(key==='vocab'){state.vocabQuizBank=merged}else if(key==='quiz'){state.quizBank=merged;renderQuizCards()}else if(key==='builder'){state.builderBank=merged;renderBuilderCards()}else state.dialogueBank=merged;
+    document.getElementById('admJsonInput').value='';document.getElementById('admCountInfo').textContent=`어휘 ${state.vocabQuizBank.length} · 문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
     toast(`☁️ ${added.length}개 저장 & 전체 반영 완료!`);
   }catch(e){toast('시트 연결 오류')}
 }
