@@ -31,7 +31,8 @@
   .container{max-width:680px;width:100%;margin:0 auto;padding:10px 12px 86px;flex:1}
   .card{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(74,44,42,.04)}
   .card-hdr{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:var(--brown)}
-  .ot-entry-card{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:10px;border-radius:18px;background:linear-gradient(135deg,#F5F3FF 0%,#FDF2F8 100%);border:2px solid var(--purple);box-shadow:0 3px 0 var(--purple-soft)}
+  .ot-entry-card{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:8px;border-radius:18px;background:linear-gradient(135deg,#F5F3FF 0%,#FDF2F8 100%);border:2px solid var(--purple);box-shadow:0 3px 0 var(--purple-soft)}
+  .ot-entry-card.sched{background:linear-gradient(135deg,#ECFDF5 0%,#F5F3FF 100%);border-color:#10B981;box-shadow:0 3px 0 #D1FAE5}
   .ot-entry-card:active{transform:translateY(2px)}
   .ot-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:var(--surface2);padding:4px;border-radius:12px;margin-bottom:12px}
   .ot-tab{padding:7px 4px;border-radius:9px;font-size:11.5px;font-weight:800;color:var(--muted)}
@@ -40,6 +41,14 @@
   .ot-box strong{color:var(--purple-dark)}
   .ot-warn{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:14px;padding:11px 12px;margin-bottom:9px;font-size:12.5px;line-height:1.55;color:#991B1B}
   .ot-link-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+  .sched-tbl{width:100%;border-collapse:collapse;font-size:11px;text-align:center}
+  .sched-tbl th,.sched-tbl td{border:1px solid var(--border);padding:5px 3px;line-height:1.3;vertical-align:middle}
+  .sched-tbl th{background:var(--purple-soft);color:var(--purple-dark);font-weight:900}
+  .sched-tbl .wk{background:var(--surface2);font-weight:900;color:var(--brown);width:26px}
+  .sched-tbl .dt{display:block;font-size:9.5px;color:var(--muted);font-weight:700}
+  .sched-tbl .hl-exam{background:#FDF2F8;color:var(--pink-dark);font-weight:900}
+  .sched-tbl .hl-hol{background:#FEF2F2;color:#DC2626;font-weight:800}
+  .sched-tbl .hl-evt{background:#ECFDF5;color:#047857;font-weight:800}
   .auth-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(155deg,#FDF2F8 0%,#F5F3FF 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
   .auth-box{max-width:400px;width:100%;background:#FFF;border:2px solid var(--border);border-radius:28px;padding:24px;box-shadow:0 14px 36px rgba(139,92,246,.12)}
   .auth-hero{width:88px;height:88px;object-fit:contain;border-radius:50%;border:3px solid var(--pink);background:#FFF;margin-bottom:8px}
@@ -131,7 +140,7 @@
   .app-footer{text-align:center;padding:8px 12px 74px;font-size:11px;color:var(--muted);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
   .gear-btn{font-size:15px;color:var(--muted);padding:2px 5px}
   .modal-bg{position:fixed;inset:0;z-index:150;background:rgba(59,35,34,.55);display:none;align-items:center;justify-content:center;padding:16px}.modal-bg.open{display:flex}
-  .modal-card{background:#FFF;border:2px solid var(--border);border-radius:24px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:20px}
+  .modal-card{background:#FFF;border:2px solid var(--border);border-radius:24px;max-width:540px;width:100%;max-height:88vh;overflow-y:auto;padding:20px}
   .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:250;background:var(--brown);color:#FFF;padding:9px 16px;border-radius:99px;font-size:12px;font-weight:800;display:none}.toast.show{display:block}
   .hidden{display:none!important}
   .celeb-modal{text-align:center;background:linear-gradient(180deg,#FFF 0%,#FDF2F8 100%);border:3px solid var(--pink)}
@@ -163,7 +172,7 @@
       <div class="field"><input id="regId" placeholder="ID"></div>
       <div class="field"><input id="regPw" type="password" placeholder="Password"></div>
       <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <input id="regClass" placeholder="반 입력 (예: F반)">
+        <input id="regClass" placeholder="반 입력 (예: F반, G반)">
         <select id="regLang"></select>
       </div>
       <div class="field"><div class="avatar-grid" id="regAvatarGrid"></div></div>
@@ -209,6 +218,14 @@
         <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;">시험 일정 · 수업 시간 · MP3/GLS · 출석/학사 규정</div>
       </div>
       <span style="font-size:12px;font-weight:900;color:var(--pink);white-space:nowrap;">보기 →</span>
+    </button>
+
+    <button type="button" id="schedCard" class="ot-entry-card sched" onclick="openModal('schedModal')">
+      <div>
+        <div style="font-size:13.5px;font-weight:900;color:#065F46;">📅 2026-4학기 3급 수업 진도표 (1~12주)</div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;">단원 진도 · 발표 · 중간/기말시험 · 휴일 일정</div>
+      </div>
+      <span style="font-size:12px;font-weight:900;color:#059669;white-space:nowrap;">보기 →</span>
     </button>
 
     <div class="card">
@@ -330,6 +347,29 @@
   <button type="button" class="nav-btn" data-tab="dialogue" onclick="goTab('dialogue')"><span class="nav-icon">💬</span>대화</button>
 </nav>
 
+<div id="schedModal" class="modal-bg" onclick="if(event.target===this) closeModal('schedModal')"><div class="modal-card">
+  <div class="card-hdr"><span>📅 2026년 4학기 3급 수업 진도표</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('schedModal')">✕</button></div>
+  <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">[오전반] 1교시 9:00 / 2교시 10:00 / 3교시 11:00 / 4교시 12:00 (각 50분)</div>
+  <table class="sched-tbl">
+    <thead><tr><th>주</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead>
+    <tbody>
+      <tr><td class="wk">1</td><td></td><td></td><td class="hl-evt"><span class="dt">12/2</span>OT·1과</td><td><span class="dt">12/3</span>1과</td><td><span class="dt">12/4</span>1과</td></tr>
+      <tr><td class="wk">2</td><td><span class="dt">12/7</span>2과</td><td><span class="dt">12/8</span>2과</td><td><span class="dt">12/9</span>2과</td><td><span class="dt">12/10</span>3과</td><td><span class="dt">12/11</span>3과</td></tr>
+      <tr><td class="wk">3</td><td><span class="dt">12/14</span>3과</td><td><span class="dt">12/15</span>4과</td><td><span class="dt">12/16</span>4과</td><td><span class="dt">12/17</span>4과</td><td><span class="dt">12/18</span>5과</td></tr>
+      <tr><td class="wk">4</td><td><span class="dt">12/21</span>5과</td><td><span class="dt">12/22</span>6과</td><td class="hl-evt"><span class="dt">12/23</span>6과<br>발표1</td><td><span class="dt">12/24</span>6과</td><td class="hl-hol"><span class="dt">12/25</span>크리스마스</td></tr>
+      <tr><td class="wk">5</td><td><span class="dt">12/28</span>7과</td><td><span class="dt">12/29</span>7과</td><td><span class="dt">12/30</span>7과</td><td class="hl-hol"><span class="dt">12/31</span>어학원 휴일</td><td class="hl-hol"><span class="dt">1/1</span>신정</td></tr>
+      <tr><td class="wk">6</td><td><span class="dt">1/4</span>8과</td><td><span class="dt">1/5</span>중간 복습</td><td class="hl-exam"><span class="dt">1/6</span>중간시험<br>문법/쓰기</td><td class="hl-exam"><span class="dt">1/7</span>중간시험<br>듣기/말하기</td><td class="hl-evt"><span class="dt">1/8</span>현장학습</td></tr>
+      <tr><td class="wk">7</td><td><span class="dt">1/11</span>8과</td><td><span class="dt">1/12</span>8과</td><td><span class="dt">1/13</span>9과</td><td><span class="dt">1/14</span>9과</td><td><span class="dt">1/15</span>9과</td></tr>
+      <tr><td class="wk">8</td><td><span class="dt">1/18</span>10과</td><td><span class="dt">1/19</span>10과</td><td><span class="dt">1/20</span>11과</td><td><span class="dt">1/21</span>11과</td><td><span class="dt">1/22</span>11과</td></tr>
+      <tr><td class="wk">9</td><td><span class="dt">1/25</span>12과</td><td><span class="dt">1/26</span>12과</td><td><span class="dt">1/27</span>12과</td><td><span class="dt">1/28</span>13과</td><td><span class="dt">1/29</span>13과</td></tr>
+      <tr><td class="wk">10</td><td><span class="dt">2/1</span>14과</td><td><span class="dt">2/2</span>14과</td><td><span class="dt">2/3</span>14과</td><td class="hl-evt"><span class="dt">2/4</span>15과<br>발표2</td><td class="hl-hol"><span class="dt">2/5</span>어학원 휴일</td></tr>
+      <tr><td class="wk">11</td><td class="hl-hol"><span class="dt">2/8</span>설 연휴</td><td class="hl-hol"><span class="dt">2/9</span>설 연휴</td><td><span class="dt">2/10</span>16과</td><td><span class="dt">2/11</span>기말 복습</td><td class="hl-exam"><span class="dt">2/12</span>기말시험<br>문법</td></tr>
+      <tr><td class="wk">12</td><td class="hl-exam"><span class="dt">2/15</span>기말시험<br>쓰기/듣기</td><td class="hl-exam"><span class="dt">2/16</span>기말시험<br>말하기</td><td><span class="dt">2/17</span>16과</td><td></td><td class="hl-exam"><span class="dt">2/19</span>재시험</td></tr>
+    </tbody>
+  </table>
+  <div style="font-size:10.5px;color:var(--muted);margin-top:8px;text-align:right;">※ 계획표는 상황에 따라 부분적으로 바뀔 수 있습니다.</div>
+</div></div>
+
 <div id="otModal" class="modal-bg" onclick="if(event.target===this) closeModal('otModal')"><div class="modal-card">
   <div class="card-hdr"><span>📋 2026-4학기 3급 F반 오리엔테이션</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('otModal')">✕</button></div>
   <div class="ot-tabs">
@@ -393,8 +433,12 @@
   <div class="card-hdr"><span>⚙ 관리자 · 실시간 관리</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('adminModal')">✕</button></div>
   <button type="button" class="btn btn-primary btn-sm btn-full" style="margin-bottom:12px;" onclick="closeModal('adminModal');enterAsTester();">🧪 테스터(학생 화면)로 바로 들어가기</button>
   <div style="background:#FFFBEB;border:2px solid #FDE68A;padding:12px;border-radius:16px;margin-bottom:12px;">
-    <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px;">📋 가입 승인 대기 목록</div>
+    <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px;">📋 가입 승인 대기 목록 (F/G 오타 자동 보정)</div>
     <div id="pendingUsersList" style="font-size:12px;color:var(--brown);">불러오는 중...</div>
+  </div>
+  <div style="background:#ECFDF5;border:2px solid #A7F3D0;padding:12px;border-radius:16px;margin-bottom:12px;">
+    <div style="font-size:12px;font-weight:900;color:#065F46;margin-bottom:6px;">👥 승인된 학생 명단 (F반 / G반)</div>
+    <div id="approvedUsersList" style="font-size:11.5px;color:var(--brown);line-height:1.5;">불러오는 중...</div>
   </div>
   <div style="background:var(--surface2);padding:12px;border-radius:16px;margin-bottom:12px;">
     <div style="font-size:12px;font-weight:900;color:var(--brown);margin-bottom:6px;">🏫 대결 반 이름 설정 (목표 350알)</div>
@@ -433,10 +477,18 @@
 </div></div>
 
 <script>
-const GAS_URL='https://script.google.com/macros/s/AKfycbwj1ORQctq6plSpZKCfC8AQheVaG4fekEgcCH-94csQ3Wbm7DdV9f1VtnyUfmYdxM6-Yg/exec';
+const GAS_URL='여기에_현재_사용중인_GAS_URL_붙여넣기';
 const BUNCH_GOAL=35,BATTLE_GOAL=350;
 const AVATARS=['성균관대_33.jpg','성균관대_34.jpg','성균관대_35_2.jpg','성균관대_36_2.jpg','성균관대_37.jpg','성균관대_01_2.jpg','성균관대_02_2.jpg'];
 const LANGUAGES=[{code:'en',label:'English'},{code:'zh-CN',label:'中文'},{code:'ja',label:'日本語'},{code:'vi',label:'Tiếng Việt'},{code:'th',label:'ภาษาไทย'},{code:'mn',label:'Монгол'},{code:'my',label:'မြန်မာ'},{code:'ko',label:'한국어'}];
+
+function normalizeClass(cls){
+  const s=String(cls||'').trim();
+  if(/f/i.test(s))return 'F반';
+  if(/g/i.test(s))return 'G반';
+  if(/^[a-zA-Z]$/.test(s))return s.toUpperCase()+'반';
+  return s||'F반';
+}
 
 const LESSONS=[
   {id:1,title:"동아리 문화",grammars:[{p:"V+(느)ㄴ다고 / A+다고 하다",ko:"들은 내용 전달",ex:"안나 씨가 경복궁이 멋있다고 했어요."},{p:"V+고 나서",ko:"앞 행동 끝낸 뒤",ex:"수업이 끝나고 나서 동아리 모임에 갈 거예요."},{p:"V+지 그래요?",ko:"상대방에게 권유",ex:"피곤하면 집에 가서 쉬지 그래요?"},{p:"N+에 대해(서)",ko:"말하거나 생각하는 대상",ex:"한국 동아리 문화에 대해서 발표하려고 해요."}],vocab:["사진 동아리","토론하다","교류하다","가입하다","참석하다"]},
@@ -458,24 +510,13 @@ const LESSONS=[
 ];
 
 const DEFAULT_QUIZ=[
-  {lesson:1,category:"간접화법-평서",question:"가: 지훈 씨가 오늘 모임에 온대요?\n나: 아니요, 감기에 걸려서 집에서 (   ) 했어요.",options:["쉰다고","쉬다고","쉬는다고","쉬라고"],answer:0,explanation:"받침 없는 동사 '쉬다'의 평서문 간접화법은 '-ㄴ다고 하다'입니다."},
-  {lesson:2,category:"간접화법-의문",question:"면접관이 저에게 이 회사에 왜 (   ) 물었어요.",options:["지원했냐고","지원했다고","지원하라고","지원하자고"],answer:0,explanation:"과거 질문 간접화법은 '-았/었냐고 묻다'를 씁니다."},
-  {lesson:3,category:"간접화법-명령",question:"의사 선생님께서 저에게 찬물을 많이 (   ) 하셨어요.",options:["마시지 말라고","마시지 마라고","마시지 않으라고","마시지 말자고"],answer:0,explanation:"부정 명령 간접화법은 '-지 말라고 하다'입니다."},
-  {lesson:7,category:"피동사",question:"공사장 소리가 너무 커서 안내 방송이 잘 안 (   ).",options:["들려요","들어요","들려줘요","듣혀요"],answer:0,explanation:"'듣다'의 피동사는 '들리다'입니다."},
-  {lesson:8,category:"간접화법-축약",question:"가: 내일 등산 모임에 다들 온대요?\n나: 아니요, 비가 올 것 같아서 다음 주로 (   ).",options:["미루재요","미루냬요","미루대요","미루래요"],answer:0,explanation:"'-자고 해요'의 축약형은 '-재요'입니다."},
-  {lesson:11,category:"사동사",question:"추운 날에는 아이에게 두꺼운 외투를 꼭 (   ).",options:["입히세요","입으세요","입기세요","입이세요"],answer:0,explanation:"'입다'의 사동사는 '입히다'입니다."}
+  {lesson:1,category:"간접화법-평서",question:"가: 지훈 씨가 오늘 모임에 온대요?\n나: 아니요, 감기에 걸려서 집에서 (   ) 했어요.",options:["쉰다고","쉬다고","쉬는다고","쉬라고"],answer:0,explanation:"받침 없는 동사 '쉬다'의 평서문 간접화법은 '-ㄴ다고 하다'입니다."}
 ];
 const DEFAULT_BUILDER=[
-  {lesson:1,category:"간접화법-평서",prompt:'(지민 → 수진)\n"다음 주부터 봉사 동아리에 나가요."',tokens:["지민 씨가","수진 씨에게","다음 주부터","봉사 동아리에","나간다고","했어요."],dist:["나가다고","나가는다고","수진 씨가","봉사 동아리를"]},
-  {lesson:2,category:"간접화법-의문",prompt:'(선생님 → 학생)\n"적성검사 결과가 마음에 들어요?"',tokens:["선생님께서","학생에게","적성검사 결과가","마음에 드냐고","물으셨어요."],dist:["마음에 든다고","마음에 들으냐고","학생이","적성검사 결과를"]},
-  {lesson:7,category:"피동사",prompt:'능동 → 피동 바꾸기\n"경찰이 도둑을 잡았어요."',tokens:["도둑이","경찰에게","잡혔어요."],dist:["도둑을","경찰이","잡았어요.","잡겼어요."]},
-  {lesson:8,category:"간접화법-축약",prompt:'(민수 → 나)\n"내일 오후에 눈이 많이 올 거예요."',tokens:["민수 씨가","내일 오후에","눈이 많이","올 거래요."],dist:["온대요.","올 거냬요.","올 거재요.","눈을 많이"]},
-  {lesson:11,category:"사동사",prompt:'사동 표현 만들기\n"아이가 우유를 마시다" (어머니가 주었다)',tokens:["어머니께서","아이에게","우유를","먹이셨어요."],dist:["먹히셨어요.","아이가","우유가","마시셨어요."]}
+  {lesson:1,category:"간접화법-평서",prompt:'(지민 → 수진)\n"다음 주부터 봉사 동아리에 나가요."',tokens:["지민 씨가","수진 씨에게","다음 주부터","봉사 동아리에","나간다고","했어요."],dist:["나가다고","나가는다고","수진 씨가","봉사 동아리를"]}
 ];
 const DEFAULT_DIALOGUES=[
-  {lesson:1,title:"1과 · 동아리 추천",avA:"성균관대_33.jpg",avB:"성균관대_34.jpg",lines:[{sp:"A",text:"이번 학기에 한국 친구들을 많이 사귀고 싶은데 어떤 동아리가 좋을까요?"},{sp:"B",text:"사진 찍는 걸 좋아하면 사진 동아리에 가입하지 그래요?"},{sp:"A",text:"좋은 생각이에요! 활동은 주로 언제 하나요?"},{sp:"B",text:"회장이 말했는데 매주 토요일에 모여서 출사를 간다고 했어요."},{sp:"A",text:"수업이 끝나고 나서 바로 가입 신청서를 내야겠어요."}]},
-  {lesson:2,title:"2과 · 적성과 진로 상담",avA:"성균관대_35_2.jpg",avB:"성균관대_36_2.jpg",lines:[{sp:"A",text:"졸업이 다가오는데 아직 진로를 못 정해서 고민이에요."},{sp:"B",text:"학교 상담센터에서 적성검사를 받아 보지 그랬어요?"},{sp:"A",text:"지난주에 받아 보니까 사람들과 소통하는 일이 적성에 맞는 것 같더라고요."},{sp:"B",text:"그럼 마케팅이나 홍보 분야에 지원해 보는 게 어때요?"},{sp:"A",text:"네, 꼭 원하는 회사에 합격하기 바라고 있어요."}]},
-  {lesson:3,title:"3과 · 방 구하기",avA:"성균관대_37.jpg",avB:"성균관대_33.jpg",lines:[{sp:"A",text:"새로 이사한 원룸은 어때요? 지낼 만해요?"},{sp:"B",text:"월세가 좀 비싸기는 하지만 학교에서 가까워서 편한 편이에요."},{sp:"A",text:"다행이네요! 주변 편의 시설도 잘 되어 있어요?"},{sp:"B",text:"네, 바로 앞에 편의점도 있고 집도 햇볕이 잘 들어서 따뜻해 보여요."}]}
+  {lesson:1,title:"1과 · 동아리 추천",avA:"성균관대_33.jpg",avB:"성균관대_34.jpg",lines:[{sp:"A",text:"이번 학기에 한국 친구들을 많이 사귀고 싶은데 어떤 동아리가 좋을까요?"},{sp:"B",text:"사진 찍는 걸 좋아하면 사진 동아리에 가입하지 그래요?"},{sp:"A",text:"좋은 생각이에요! 활동은 주로 언제 하나요?"},{sp:"B",text:"회장이 말했는데 매주 토요일에 모여서 출사를 간다고 했어요."},{sp:"A",text:"수업이 끝나고 나서 바로 가입 신청서를 내야겠어요."}]}
 ];
 
 let state={
@@ -483,7 +524,7 @@ let state={
   flashcards:JSON.parse(localStorage.getItem('skku3_fc')||'[]'),
   confidence:JSON.parse(localStorage.getItem('skku3_conf')||'{}'),
   classNames:['F반','G반'],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
-  classStats:{},topWrongs:[],topHards:[],pendingUsers:[],
+  classStats:{},topWrongs:[],topHards:[],pendingUsers:[],approvedUsers:[],
   regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
   quizMenu:'main',quizFilter:'L1',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
   dlgSelected:[],dlgPool:[],builderQueue:[],builderIdx:0,selectedChips:[],
@@ -494,7 +535,6 @@ let chipSortable=null,chatSortable=null;
 
 function getKstDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())}
 function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
-
 function openOtModal(){switchOtTab('sched');openModal('otModal')}
 function switchOtTab(tab){
   ['sched','links','grade','rule'].forEach(t=>document.getElementById('ot-'+t).classList.toggle('hidden',t!==tab));
@@ -519,6 +559,7 @@ async function init(){
   renderAvatarGrid('regAvatarGrid',state.regAvatar,a=>{state.regAvatar=a;document.getElementById('authHeroImg').src=a;renderAvatarGrid('regAvatarGrid',a,arguments.callee)});
   await loadFromSheet();
   if(state.user){
+    state.user.className=normalizeClass(state.user.className);
     document.getElementById('authScreen').classList.add('hidden');
     document.getElementById('langPicker').value=state.user.lang||'en';
     state.todayLesson=state.user.todayLesson||1;state.vocabLesson=state.todayLesson;
@@ -549,6 +590,7 @@ async function loadFromSheet(){
       if(Array.isArray(res.topWrongs))state.topWrongs=res.topWrongs;
       if(Array.isArray(res.topHards))state.topHards=res.topHards;
       if(Array.isArray(res.pendingUsers))state.pendingUsers=res.pendingUsers;
+      if(Array.isArray(res.approvedUsers))state.approvedUsers=res.approvedUsers;
     }
   }catch(e){}
 }
@@ -577,7 +619,7 @@ function renderAvatarGrid(elId,sel,onPick){
 }
 function openAvatarChange(){if(!state.user)return;renderAvatarGrid('changeAvatarGrid',state.user.avatar||AVATARS[0],a=>{state.user.avatar=a;saveUser();document.getElementById('hdrAvatar').src=a;closeModal('avatarModal')});openModal('avatarModal')}
 function switchAuthTab(m){document.getElementById('tabLoginBtn').classList.toggle('active',m==='login');document.getElementById('tabRegBtn').classList.toggle('active',m==='register');document.getElementById('loginForm').classList.toggle('hidden',m!=='login');document.getElementById('registerForm').classList.toggle('hidden',m!=='register')}
-function saveUser(){if(!state.user)return;localStorage.setItem('skku3_user',JSON.stringify(state.user));if(state.user.isTester)return;fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'syncUser',id:state.user.id,user:state.user})}).catch(()=>{})}
+function saveUser(){if(!state.user)return;state.user.className=normalizeClass(state.user.className);localStorage.setItem('skku3_user',JSON.stringify(state.user));if(state.user.isTester)return;fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'syncUser',id:state.user.id,user:state.user})}).catch(()=>{})}
 async function doLogin(){
   const id=document.getElementById('loginId').value.trim(),pw=document.getElementById('loginPw').value.trim();
   if(!id||!pw)return toast('ID / Password 확인');
@@ -585,6 +627,7 @@ async function doLogin(){
   try{
     const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',id,password:pw})}).then(r=>r.json());
     if(!res.ok)return toast(res.error||'로그인 실패');
+    res.user.className=normalizeClass(res.user.className);
     state.user=res.user;localStorage.setItem('skku3_user',JSON.stringify(state.user));
     document.getElementById('authScreen').classList.add('hidden');document.getElementById('langPicker').value=state.user.lang||'en';
     await loadFromSheet();renderAll();
@@ -594,7 +637,7 @@ async function doRegister(){
   const name=document.getElementById('regName').value.trim(),id=document.getElementById('regId').value.trim(),pw=document.getElementById('regPw').value.trim(),lang=document.getElementById('regLang').value;
   let className=document.getElementById('regClass').value.trim();
   if(!name||!id||!pw||!className)return toast('이름, ID, 비밀번호, 반을 모두 입력하세요');
-  if(/^[a-zA-Z]$/.test(className))className=className.toUpperCase()+'반';
+  className=normalizeClass(className);
   const newUser={id,password:pw,name,lang,className,avatar:state.regAvatar,streak:0,lastGrapeDate:'',grapes:0,shields:0,todayLesson:1,missionDate:'',missions:{vocab:false,quiz:false,builder:false}};
   toast('승인 요청 중...');
   try{
@@ -617,7 +660,7 @@ function goTab(tab){
 }
 function renderAll(){
   if(!state.user)return;ensureTodayMissions();
-  document.getElementById('hdrUserName').textContent=`${state.user.name} · ${state.user.className||state.classNames[0]}`;
+  document.getElementById('hdrUserName').textContent=`${state.user.name} · ${normalizeClass(state.user.className)}`;
   document.getElementById('hdrAvatar').src=state.user.avatar||AVATARS[0];
   renderHome();renderVocabList();renderQuizCards();renderBuilderCards();
   document.getElementById('dlgLessonSelect').value=state.dlgLesson;
@@ -640,14 +683,15 @@ function completeMission(key){
   if(m.vocab&&m.quiz&&m.builder&&state.user.lastGrapeDate!==getKstDate()){
     state.user.lastGrapeDate=getKstDate();state.user.streak=Number(state.user.streak||0)+1;state.user.grapes=Number(state.user.grapes||0)+1;
     if(state.user.grapes%10===0){state.user.shields=Number(state.user.shields||0)+1;toast('🛡️ 스트릭 보호권 +1 획득!')}
-    const cls=state.user.className||state.classNames[0];state.classStats[cls]=Number(state.classStats[cls]||0)+1;
+    const cls=normalizeClass(state.user.className);state.classStats[cls]=Number(state.classStats[cls]||0)+1;
     saveUser();toast('🎉 MISSION CLEAR! 🍇 +1');if(state.user.grapes%BUNCH_GOAL===0)triggerCelebration();
   }else toast('STEP CLEAR! ✓');
   renderHome();
 }
 function renderHome(){
   if(!state.user)return;ensureTodayMissions();
-  const isFClass=String(state.user.className||'').toUpperCase().includes('F');
+  const normCls=normalizeClass(state.user.className);
+  const isFClass=normCls==='F반';
   document.getElementById('fClassOtCard').classList.toggle('hidden',!isFClass);
   const g=Number(state.user.grapes||0),inB=g%BUNCH_GOAL,b=Math.floor(g/BUNCH_GOAL);
   document.getElementById('statStreak').textContent=state.user.streak||0;document.getElementById('statGrapes').textContent=`${inB}/${BUNCH_GOAL}`;
@@ -661,9 +705,9 @@ function renderHome(){
   else if(v1>v2)badge.textContent=`👑 ${c1} +${v1-v2} 리드!`;
   else if(v2>v1){badge.textContent=`👑 ${c2} +${v2-v1} 리드!`;badge.classList.add('pink')}
   else badge.textContent=`🔥 팽팽한 동점!`;
-  const myCls=state.user.className||c1,s1=document.getElementById('sideC1'),s2=document.getElementById('sideC2');
+  const s1=document.getElementById('sideC1'),s2=document.getElementById('sideC2');
   s1.textContent=`${v1>v2?'👑 ':''}${c1} · ${v1}🍇 (${p1}%)`;s2.textContent=`${v2>v1?'👑 ':''}${c2} · ${v2}🍇 (${p2}%)`;
-  s1.classList.toggle('my',myCls===c1);s2.classList.toggle('my',myCls===c2);
+  s1.classList.toggle('my',normCls===c1);s2.classList.toggle('my',normCls===c2);
   document.getElementById('homeLessonSelect').value=state.todayLesson;renderHomeGrammar4();
   const m=state.user.missions;['vocab','quiz','builder'].forEach(k=>{const el=document.getElementById('ms-'+k);el.classList.toggle('done',m[k]);el.querySelector('.m-badge').textContent=m[k]?'CLEAR ✓':'GO'});
   const coords=[[50,42],[78,42],[106,42],[134,42],[162,42],[190,42],[36,66],[64,66],[92,66],[120,66],[148,66],[176,66],[204,66],[36,90],[64,90],[92,90],[120,90],[148,90],[176,90],[204,90],[64,114],[92,114],[120,114],[148,114],[176,114],[78,138],[106,138],[134,138],[162,138],[92,162],[120,162],[148,162],[106,186],[134,186],[120,210]];
@@ -947,7 +991,7 @@ async function verifyAdmin(){
   if(document.getElementById('adminPwInput').value==='1225'){
     closeModal('adminAuthModal');document.getElementById('admClass1').value=state.classNames[0];document.getElementById('admClass2').value=state.classNames[1];
     document.getElementById('admCountInfo').textContent=`문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
-    openModal('adminModal');await loadFromSheet();renderPendingList();
+    openModal('adminModal');await loadFromSheet();renderPendingList();renderApprovedList();
     document.getElementById('topHardsList').innerHTML=state.topHards.length?state.topHards.map((h,i)=>`<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join(''):'기록 없음';
     document.getElementById('topWrongsList').innerHTML=state.topWrongs.length?state.topWrongs.map((w,i)=>`<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join(''):'기록 없음';
   }else toast('PIN 오류');
@@ -955,14 +999,28 @@ async function verifyAdmin(){
 function renderPendingList(){
   const el=document.getElementById('pendingUsersList');
   if(!state.pendingUsers.length){el.innerHTML='승인 대기 중인 학생이 없습니다.';return}
-  el.innerHTML=state.pendingUsers.map(u=>`<div class="pending-row"><span><strong>${u.name}</strong> (${u.id}) · <span style="color:var(--purple);">${u.className}</span></span><div style="display:flex;gap:4px;"><button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','approved')">승인</button><button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','rejected')">거절</button></div></div>`).join('');
+  el.innerHTML=state.pendingUsers.map(u=>{
+    const fixed=u.normClass||normalizeClass(u.className);
+    const clsTxt=u.className===fixed?fixed:`${u.className} → ${fixed}`;
+    return `<div class="pending-row"><span><strong>${u.name}</strong> (${u.id}) · <span style="color:var(--purple);">${clsTxt}</span></span><div style="display:flex;gap:4px;"><button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','approved')">승인</button><button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px;" onclick="handleApprove('${u.id}','rejected')">거절</button></div></div>`;
+  }).join('');
+}
+function renderApprovedList(){
+  const el=document.getElementById('approvedUsersList');
+  if(!state.approvedUsers.length){el.innerHTML='승인된 학생이 없습니다.';return}
+  const fList=state.approvedUsers.filter(u=>u.className==='F반');
+  const gList=state.approvedUsers.filter(u=>u.className==='G반');
+  const etcList=state.approvedUsers.filter(u=>u.className!=='F반'&&u.className!=='G반');
+  const fmt=arr=>arr.length?arr.map(u=>`${u.name}(${u.grapes}🍇)`).join(', '):'없음';
+  el.innerHTML=`<div><strong style="color:var(--purple-dark);">F반 (${fList.length}명):</strong> ${fmt(fList)}</div><div style="margin-top:4px;"><strong style="color:var(--pink-dark);">G반 (${gList.length}명):</strong> ${fmt(gList)}</div>${etcList.length?`<div style="margin-top:4px;"><strong>기타 (${etcList.length}명):</strong> ${fmt(etcList)}</div>`:''}`;
 }
 async function handleApprove(id,status){
   toast('처리 중...');
   try{
     const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin:'1225',action:'approveUser',id,status})}).then(r=>r.json());
     if(!res.ok)return toast(res.error||'처리 실패');
-    state.pendingUsers=state.pendingUsers.filter(u=>u.id!==id);renderPendingList();toast(status==='approved'?'✅ 승인 완료!':'❌ 거절 완료');
+    await loadFromSheet();renderPendingList();renderApprovedList();renderHome();
+    toast(status==='approved'?'✅ 승인 완료!':'❌ 거절 완료');
   }catch(e){toast('시트 연결 오류')}
 }
 async function saveClassNames(){
