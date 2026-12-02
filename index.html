@@ -174,7 +174,7 @@
         <select id="regLang"></select>
       </div>
       <div class="field"><div class="avatar-grid" id="regAvatarGrid"></div></div>
-      <button type="button" class="btn btn-pink btn-full" onclick="doRegister()">SIGN UP (승인 요청)</button>
+      <button type="button" class="btn btn-pink btn-full" onclick="doRegister()">SIGN UP &amp; START</button>
     </div>
     <div class="auth-footer">
       <span>Developed and styled by Choi Jeehyun</span>
@@ -270,7 +270,7 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">
         <span id="fcLessonTag" style="color:var(--purple);">1과 어휘 퀴즈</span>
-        <span id="fcProgressTxt">0 / 5</span>
+        <span id="fcProgressTxt">0 / 10</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="fcProgress"></div></div>
       <div class="duo-prompt"><div class="duo-text" id="fcQuestionText"></div></div>
@@ -289,7 +289,7 @@
     <div id="quizActive" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">
         <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="resetQuizUI()">← 목록</button>
-        <span id="quizSectionTag" style="color:var(--purple);">1과</span><span id="quizCounter">1 / 5</span>
+        <span id="quizSectionTag" style="color:var(--purple);">1과</span><span id="quizCounter">1 / 8</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
       <div id="quizPassage" class="duo-prompt hidden"><div class="duo-text" id="quizPassageText" style="font-size:14px;"></div></div>
@@ -439,7 +439,7 @@
   <div class="card-hdr"><span>⚙ 관리자 · 실시간 관리</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('adminModal')">✕</button></div>
   <button type="button" class="btn btn-primary btn-sm btn-full" style="margin-bottom:12px;" onclick="closeModal('adminModal');enterAsTester();">🧪 테스터(학생 화면)로 바로 들어가기</button>
   <div style="background:#FFFBEB;border:2px solid #FDE68A;padding:12px;border-radius:16px;margin-bottom:12px;">
-    <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px;">📋 가입 승인 대기 목록 (F/G 오타 자동 보정)</div>
+    <div style="font-size:12px;font-weight:900;color:#92400E;margin-bottom:6px;">📋 가입 승인 대기 목록 (기존 대기 학생용)</div>
     <div id="pendingUsersList" style="font-size:12px;color:var(--brown);">불러오는 중...</div>
   </div>
   <div style="background:#ECFDF5;border:2px solid #A7F3D0;padding:12px;border-radius:16px;margin-bottom:12px;">
@@ -517,17 +517,13 @@ const LESSONS=[
 ];
 
 const DEFAULT_VOCAB_QUIZ=[
-  {lesson:1,question:"이번 학기에 한국 친구들과 많이 (   ) 싶어서 동아리에 들었어요.",options:["교류하고","토론하고","배달하고","지원하고"],answer:0,explanation:"서로 사귀고 어울리며 생각을 나누는 것은 '교류하다'입니다."},
-  {lesson:1,question:"동아리 정기 모임에 꼭 (   ) 회장님께 미리 연락했어요.",options:["가입하려고","참석하려고","연착하려고","반납하려고"],answer:1,explanation:"모임이나 행사에 나가 자리를 함께하는 것은 '참석하다'입니다."},
-  {lesson:2,question:"무슨 일을 하면 좋을지 몰라서 학교에서 (   )을/를 받아 봤어요.",options:["건강검진","사용설명서","적성검사","청첩장"],answer:2,explanation:"자신의 흥미와 능력을 알아보는 검사는 '적성검사'입니다."},
-  {lesson:2,question:"서류 심사에 합격해서 다음 주에 회사 (   )을/를 보러 가요.",options:["보증금","관리비","차례","면접"],answer:3,explanation:"회사가 지원자를 직접 만나 질문하고 평가하는 절차는 '면접'입니다."},
-  {lesson:3,question:"원룸 계약을 할 때는 매달 내는 (   ) 말고도 보증금이 필요해요.",options:["월세","축의금","수리비","장학금"],answer:0,explanation:"집을 빌려 쓰고 매달 내는 집세는 '월세'입니다."}
+  {lesson:1,question:"이번 학기에 한국 친구들과 많이 (   ) 싶어서 동아리에 들었어요.",options:["교류하고","토론하고","배달하고","지원하고"],answer:0,explanation:"서로 사귀고 어울리며 생각을 나누는 것은 '교류하다'입니다."}
 ];
 const DEFAULT_QUIZ=[
   {lesson:1,category:"간접화법-평서",question:"가: 지훈 씨가 오늘 모임에 온대요?\n나: 아니요, 감기에 걸려서 집에서 (   ) 했어요.",options:["쉰다고","쉬다고","쉬는다고","쉬라고"],answer:0,explanation:"받침 없는 동사 '쉬다'의 평서문 간접화법은 '-ㄴ다고 하다'입니다."}
 ];
 const DEFAULT_BUILDER=[
-  {lesson:1,category:"간접화법-평서",prompt:'(지민 → 수진)\n"다음 주부터 봉사 동아리에 나가요."',tokens:["지민 씨가","수진 씨에게","다음 주부터","봉사 동아리에","나간다고","했어요."],dist:["나가다고","나가는다고","수진 씨가","봉사 동아리를"]}
+  {lesson:1,category:"간접화법-평서",prompt:"(지민 → 수진)\n\"다음 주부터 봉사 동아리에 나가요.\"",tokens:["지민 씨가","수진 씨에게","다음 주부터","봉사 동아리에","나간다고","했어요."],dist:["나가다고","나가는다고","수진 씨가","봉사 동아리를"]}
 ];
 const DEFAULT_DIALOGUES=[
   {lesson:1,title:"1과 · 동아리 추천",avA:"성균관대_33.jpg",avB:"성균관대_34.jpg",lines:[{sp:"A",text:"이번 학기에 한국 친구들을 많이 사귀고 싶은데 어떤 동아리가 좋을까요?"},{sp:"B",text:"사진 찍는 걸 좋아하면 사진 동아리에 가입하지 그래요?"},{sp:"A",text:"좋은 생각이에요! 활동은 주로 언제 하나요?"},{sp:"B",text:"회장이 말했는데 매주 토요일에 모여서 출사를 간다고 했어요."},{sp:"A",text:"수업이 끝나고 나서 바로 가입 신청서를 내야겠어요."}]}
@@ -540,12 +536,31 @@ let state={
   classNames:['F반','G반'],vocabQuizBank:[...DEFAULT_VOCAB_QUIZ],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
   classStats:{},topWrongs:[],topHards:[],pendingUsers:[],approvedUsers:[],
   regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
-  quizMenu:'main',quizFilter:'L1',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
+  quizMenu:'main',quizFilter:'L1',builderMenu:'main',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
   dlgSelected:[],dlgPool:[],builderQueue:[],builderIdx:0,selectedChips:[],
-  fcQueue:[],fcCorrect:0,fcTotal:5,builderCorrect:0,quizQueue:[],quizIdx:0,quizCorrect:0,quizWrongs:[]
+  fcQueue:[],fcCorrect:0,fcTotal:10,builderCorrect:0,quizQueue:[],quizIdx:0,quizCorrect:0,quizWrongs:[]
 };
 const expCache=JSON.parse(localStorage.getItem('skku3_exp_cache')||'{}');
 let chipSortable=null,chatSortable=null;
+
+const seenMap=JSON.parse(localStorage.getItem('skku3_seen')||'{}');
+function getSeenKey(type,item){return `${type}:${item.lesson||0}:${(item.question||item.prompt||'').slice(0,40)}`}
+function markSeen(type,item){
+  if(!item)return;
+  seenMap[getSeenKey(type,item)]=Date.now();
+  localStorage.setItem('skku3_seen',JSON.stringify(seenMap));
+}
+function pickPrioritized(pool,type,limit){
+  const unseen=[],seen=[];
+  pool.forEach(item=>{
+    const ts=seenMap[getSeenKey(type,item)]||0;
+    if(ts)seen.push({item,ts});else unseen.push(item);
+  });
+  unseen.sort(()=>Math.random()-.5);
+  seen.sort((a,b)=>a.ts-b.ts);
+  const ordered=[...unseen,...seen.map(x=>x.item)];
+  return limit?ordered.slice(0,limit):ordered;
+}
 
 function getKstDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())}
 function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
@@ -655,11 +670,16 @@ async function doRegister(){
   if(!name||!id||!pw||!className)return toast('이름, ID, 비밀번호, 반을 모두 입력하세요');
   className=normalizeClass(className);
   const newUser={id,password:pw,name,lang,className,avatar:state.regAvatar,streak:0,lastGrapeDate:'',grapes:0,shields:0,todayLesson:1,missionDate:'',missions:{vocab:false,quiz:false,builder:false}};
-  toast('승인 요청 중...');
+  toast('가입 중...');
   try{
     const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'register',id,user:newUser})}).then(r=>r.json());
     if(!res.ok)return toast(res.error||'가입 실패');
-    toast('✅ 가입 신청 완료! 선생님 승인 후 로그인하세요.');switchAuthTab('login');
+    state.user=res.user||newUser;
+    localStorage.setItem('skku3_user',JSON.stringify(state.user));
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('langPicker').value=state.user.lang||'en';
+    renderAll();
+    toast('🎉 가입 완료! 바로 학습을 시작하세요.');
   }catch(e){toast('서버 연결 오류')}
 }
 function logout(){if(!confirm('로그아웃할까요?'))return;state.user=null;localStorage.removeItem('skku3_user');document.getElementById('authScreen').classList.remove('hidden')}
@@ -760,7 +780,8 @@ function initFcQueue(){
   document.getElementById('fcLessonSelect').value=state.vocabLesson;
   let pool=state.vocabQuizBank.filter(q=>Number(q.lesson)===state.vocabLesson);
   if(!pool.length)pool=state.vocabQuizBank;
-  state.fcQueue=[...pool].sort(()=>Math.random()-.5).slice(0,10);
+  state.fcQueue=pickPrioritized(pool,'v',10);
+  state.fcQueue.forEach(q=>markSeen('v',q));
   state.fcTotal=state.fcQueue.length||10;state.fcCorrect=0;
 }
 function renderFlashcardQuiz(){
@@ -870,7 +891,8 @@ function startQuiz(limitCount=8){
   else if(state.quizFilter.startsWith('L')){const lid=Number(state.quizFilter.slice(1));pool=state.quizBank.filter(q=>Number(q.lesson)===lid)}
   else if(state.quizFilter!=='ALL')pool=state.quizBank.filter(q=>q.category===state.quizFilter);
   if(!pool.length)pool=state.quizBank;
-  state.quizQueue=[...pool].sort(()=>Math.random()-.5).slice(0,limitCount);
+  state.quizQueue=pickPrioritized(pool,'q',limitCount);
+  state.quizQueue.forEach(q=>markSeen('q',q));
   state.quizIdx=0;state.quizCorrect=0;state.quizWrongs=[];
   document.getElementById('quizSetup').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');document.getElementById('quizActive').classList.remove('hidden');
   renderQuizQ();
@@ -985,7 +1007,9 @@ function startBuilder(filterVal){
   else if(filterVal.startsWith('L')){const lid=Number(filterVal.slice(1));list=state.builderBank.filter(b=>Number(b.lesson)===lid)}
   else if(filterVal!=='ALL')list=state.builderBank.filter(b=>b.category===filterVal);
   if(!list.length)list=state.builderBank;
-  state.builderQueue=[...list].sort(()=>Math.random()-.5);state.builderIdx=0;
+  state.builderQueue=pickPrioritized(list,'b',10);
+  state.builderQueue.forEach(b=>markSeen('b',b));
+  state.builderIdx=0;
   document.getElementById('builderSetup').classList.add('hidden');document.getElementById('builderActive').classList.remove('hidden');renderSentenceBuilder();
 }
 function renderSentenceBuilder(){
@@ -1062,9 +1086,15 @@ function closeModal(id){document.getElementById(id).classList.remove('open')}
 function openAdminAuth(){document.getElementById('adminPwInput').value='';openModal('adminAuthModal')}
 async function verifyAdmin(){
   if(document.getElementById('adminPwInput').value==='1225'){
-    closeModal('adminAuthModal');document.getElementById('admClass1').value=state.classNames[0];document.getElementById('admClass2').value=state.classNames[1];
+    closeModal('adminAuthModal');
+    document.getElementById('admClass1').value=state.classNames[0];
+    document.getElementById('admClass2').value=state.classNames[1];
     document.getElementById('admCountInfo').textContent=`어휘 ${state.vocabQuizBank.length} · 문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
-    openModal('adminModal');await loadFromSheet();renderPendingList();renderApprovedList();
+    openModal('adminModal');
+    renderPendingList();renderApprovedList();
+    try{ await loadFromSheet(); }catch(e){}
+    renderPendingList();renderApprovedList();
+    document.getElementById('admCountInfo').textContent=`어휘 ${state.vocabQuizBank.length} · 문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`;
     document.getElementById('topHardsList').innerHTML=state.topHards.length?state.topHards.map((h,i)=>`<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join(''):'기록 없음';
     document.getElementById('topWrongsList').innerHTML=state.topWrongs.length?state.topWrongs.map((w,i)=>`<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join(''):'기록 없음';
   }else toast('PIN 오류');
