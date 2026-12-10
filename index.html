@@ -754,11 +754,11 @@ function setQuizMenu(m){state.quizMenu=m;renderQuizCards()}
 function renderQuizCards(){
   const m=state.quizMenu||'main',hdr=$('quizMenuHdr'),box=$('focusCatCards');
   const hardCnt=state.quizBank.filter(q=>HARD_CATS.includes(q.category)).length;
-  const midCnt=state.quizBank.filter(q=>getLessonNum(q.lesson)>=1&&getLessonNum(q.lesson)<=7).length;
-  const finCnt=state.quizBank.filter(q=>getLessonNum(q.lesson)>=8&&getLessonNum(q.lesson)<=15).length;
+  const midCnt=state.quizBank.filter(q=>getLessonNum(q.lesson)>=1&&getLessonNum(q.lesson)<=8).length;
+  const finCnt=state.quizBank.filter(q=>getLessonNum(q.lesson)>=9&&getLessonNum(q.lesson)<=16).length;
   if(m==='main'){
     hdr.innerHTML=`<span>✅ 문법 학습 선택</span><span style="font-size:11px;color:var(--muted);">총 ${state.quizBank.length}문제</span>`;box.className='stack';
-    box.innerHTML=`<button type="button" class="cat-card" style="padding:16px 14px;" onclick="setQuizMenu('lesson')"><span class="cat-card-title" style="font-size:15px;">📘 과별 문법 학습 (1과 ~ 16과)</span><span class="cat-card-cnt">단원별로 골라서 복습하기 →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setQuizMenu('hard')"><span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 훈련</span><span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 · 대화빈칸 (${hardCnt}문제) →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setQuizMenu('exam')"><span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 시험 복습</span><span class="cat-card-cnt">중간(1~7과) · 기말(8~15과) · 전체 모의고사 →</span></button>`;return;
+    box.innerHTML=`<button type="button" class="cat-card" style="padding:16px 14px;" onclick="setQuizMenu('lesson')"><span class="cat-card-title" style="font-size:15px;">📘 과별 문법 학습 (1과 ~ 16과)</span><span class="cat-card-cnt">단원별로 골라서 복습하기 →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setQuizMenu('hard')"><span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 훈련</span><span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 · 대화빈칸 (${hardCnt}문제) →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setQuizMenu('exam')"><span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 시험 복습</span><span class="cat-card-cnt">중간(1~8과) · 기말(9~16과) · 전체 모의고사 →</span></button>`;return;
   }
   box.className='cat-card-grid';
   if(m==='lesson'){
@@ -769,13 +769,13 @@ function renderQuizCards(){
     box.innerHTML=HARD_CATS.filter(c=>state.quizBank.some(q=>q.category===c)).map(c=>`<button type="button" class="cat-card" onclick="state.quizFilter='${c}';startQuiz(8);"><span class="cat-card-title">${c}</span><span class="cat-card-cnt">${state.quizBank.filter(q=>q.category===c).length}문제 →</span></button>`).join('');
   }else if(m==='exam'){
     hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>📝 중간 · 기말 시험 복습</span>`;box.className='stack';
-    box.innerHTML=`<button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='MID';startQuiz(12);"><span class="cat-card-title" style="font-size:14px;">📝 중간시험 복습 (1과 ~ 7과)</span><span class="cat-card-cnt">${midCnt}문제 중 12문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='FINAL';startQuiz(12);"><span class="cat-card-title" style="font-size:14px;">📝 기말시험 복습 (8과 ~ 15과)</span><span class="cat-card-cnt">${finCnt}문제 중 12문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="state.quizFilter='ALL';startQuiz(15);"><span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 모의고사 (1과 ~ 16과)</span><span class="cat-card-cnt">전체 ${state.quizBank.length}문제 중 15문제 랜덤 출제 →</span></button>`;
+    box.innerHTML=`<button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='MID';startQuiz(12);"><span class="cat-card-title" style="font-size:14px;">📝 중간시험 복습 (1과 ~ 8과)</span><span class="cat-card-cnt">${midCnt}문제 중 12문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='FINAL';startQuiz(12);"><span class="cat-card-title" style="font-size:14px;">📝 기말시험 복습 (9과 ~ 16과)</span><span class="cat-card-cnt">${finCnt}문제 중 12문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="state.quizFilter='ALL';startQuiz(15);"><span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 모의고사 (1과 ~ 16과)</span><span class="cat-card-cnt">전체 ${state.quizBank.length}문제 중 15문제 랜덤 출제 →</span></button>`;
   }
 }
 function startQuiz(lim=8){
   let p=state.quizBank;
-  if(state.quizFilter==='MID')p=state.quizBank.filter(q=>getLessonNum(q.lesson)>=1&&getLessonNum(q.lesson)<=7);
-  else if(state.quizFilter==='FINAL')p=state.quizBank.filter(q=>getLessonNum(q.lesson)>=8&&getLessonNum(q.lesson)<=15);
+  if(state.quizFilter==='MID')p=state.quizBank.filter(q=>getLessonNum(q.lesson)>=1&&getLessonNum(q.lesson)<=8);
+  else if(state.quizFilter==='FINAL')p=state.quizBank.filter(q=>getLessonNum(q.lesson)>=9&&getLessonNum(q.lesson)<=16);
   else if(state.quizFilter.startsWith('L')){const lid=Number(state.quizFilter.slice(1));p=state.quizBank.filter(q=>getLessonNum(q.lesson)===lid)}
   else if(state.quizFilter!=='ALL')p=state.quizBank.filter(q=>q.category===state.quizFilter);
   if(!p.length){toast('이 범위에 등록된 문제가 없습니다.');return}
@@ -835,11 +835,11 @@ function setBuilderMenu(m){state.builderMenu=m;renderBuilderCards()}
 function renderBuilderCards(){
   const m=state.builderMenu||'main',hdr=$('builderMenuHdr'),box=$('builderCatCards');
   const hardCnt=state.builderBank.filter(b=>HARD_CATS.includes(b.category)).length;
-  const midCnt=state.builderBank.filter(b=>getLessonNum(b.lesson)>=1&&getLessonNum(b.lesson)<=7).length;
-  const finCnt=state.builderBank.filter(b=>getLessonNum(b.lesson)>=8&&getLessonNum(b.lesson)<=15).length;
+  const midCnt=state.builderBank.filter(b=>getLessonNum(b.lesson)>=1&&getLessonNum(b.lesson)<=8).length;
+  const finCnt=state.builderBank.filter(b=>getLessonNum(b.lesson)>=9&&getLessonNum(b.lesson)<=16).length;
   if(m==='main'){
     hdr.innerHTML=`<span>🧩 문장 만들기 선택</span><span style="font-size:11px;color:var(--muted);">총 ${state.builderBank.length}문장</span>`;box.className='stack';
-    box.innerHTML=`<button type="button" class="cat-card" style="padding:16px 14px;" onclick="setBuilderMenu('lesson')"><span class="cat-card-title" style="font-size:15px;">📘 과별 문장 만들기 (1과 ~ 16과)</span><span class="cat-card-cnt">단원별로 골라서 문장 배열하기 →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setBuilderMenu('hard')"><span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 문장 만들기</span><span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 (${hardCnt}문장) →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setBuilderMenu('exam')"><span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 문장 복습</span><span class="cat-card-cnt">중간(1~7과) · 기말(8~15과) · 전체 랜덤 →</span></button>`;return;
+    box.innerHTML=`<button type="button" class="cat-card" style="padding:16px 14px;" onclick="setBuilderMenu('lesson')"><span class="cat-card-title" style="font-size:15px;">📘 과별 문장 만들기 (1과 ~ 16과)</span><span class="cat-card-cnt">단원별로 골라서 문장 배열하기 →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setBuilderMenu('hard')"><span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 문장 만들기</span><span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 (${hardCnt}문장) →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setBuilderMenu('exam')"><span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 문장 복습</span><span class="cat-card-cnt">중간(1~8과) · 기말(9~16과) · 전체 랜덤 →</span></button>`;return;
   }
   box.className='cat-card-grid';
   if(m==='lesson'){
@@ -850,14 +850,14 @@ function renderBuilderCards(){
     box.innerHTML=HARD_CATS.filter(c=>state.builderBank.some(b=>b.category===c)).map(c=>`<button type="button" class="cat-card" onclick="startBuilder('${c}')"><span class="cat-card-title">${c}</span><span class="cat-card-cnt">${state.builderBank.filter(b=>b.category===c).length}문장 →</span></button>`).join('');
   }else if(m==='exam'){
     hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setBuilderMenu('main')">← 카테고리</button><span>📝 중간 · 기말 문장 복습</span>`;box.className='stack';
-    box.innerHTML=`<button type="button" class="cat-card" style="padding:15px 14px;" onclick="startBuilder('MID')"><span class="cat-card-title" style="font-size:14px;">📝 중간시험 범위 (1과 ~ 7과)</span><span class="cat-card-cnt">${midCnt}문장 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;" onclick="startBuilder('FINAL')"><span class="cat-card-title" style="font-size:14px;">📝 기말시험 범위 (8과 ~ 15과)</span><span class="cat-card-cnt">${finCnt}문장 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="startBuilder('ALL')"><span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 랜덤 (1과 ~ 16과)</span><span class="cat-card-cnt">전체 ${state.builderBank.length}문장 랜덤 출제 →</span></button>`;
+    box.innerHTML=`<button type="button" class="cat-card" style="padding:15px 14px;" onclick="startBuilder('MID')"><span class="cat-card-title" style="font-size:14px;">📝 중간시험 범위 (1과 ~ 8과)</span><span class="cat-card-cnt">${midCnt}문장 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;" onclick="startBuilder('FINAL')"><span class="cat-card-title" style="font-size:14px;">📝 기말시험 범위 (9과 ~ 16과)</span><span class="cat-card-cnt">${finCnt}문장 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="startBuilder('ALL')"><span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 랜덤 (1과 ~ 16과)</span><span class="cat-card-cnt">전체 ${state.builderBank.length}문장 랜덤 출제 →</span></button>`;
   }
 }
 function showBuilderSetup(){$('builderActive').classList.add('hidden');$('builderSetup').classList.remove('hidden');renderBuilderCards()}
 function startBuilder(fv){
   state.builderFilter=fv;let list=state.builderBank;
-  if(fv==='MID')list=state.builderBank.filter(b=>getLessonNum(b.lesson)>=1&&getLessonNum(b.lesson)<=7);
-  else if(fv==='FINAL')list=state.builderBank.filter(b=>getLessonNum(b.lesson)>=8&&getLessonNum(b.lesson)<=15);
+  if(fv==='MID')list=state.builderBank.filter(b=>getLessonNum(b.lesson)>=1&&getLessonNum(b.lesson)<=8);
+  else if(fv==='FINAL')list=state.builderBank.filter(b=>getLessonNum(b.lesson)>=9&&getLessonNum(b.lesson)<=16);
   else if(fv.startsWith('L')){const lid=Number(fv.slice(1));list=state.builderBank.filter(b=>getLessonNum(b.lesson)===lid)}
   else if(fv!=='ALL')list=state.builderBank.filter(b=>b.category===fv);
   if(!list.length){toast('이 범위에 등록된 문장이 없습니다.');return}
