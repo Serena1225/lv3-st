@@ -31,6 +31,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 .container{max-width:680px;width:100%;margin:0 auto;padding:10px 12px 86px;flex:1}
 .card{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:12px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(74,44,42,.04)}
 .card-hdr{font-size:14px;font-weight:900;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;color:var(--brown)}
+.sync-err{background:#FEF2F2;border:2px solid #FECACA;color:#991B1B;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ot-entry-card{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;margin-bottom:8px;border-radius:18px;background:linear-gradient(135deg,#F5F3FF 0%,#FDF2F8 100%);border:2px solid var(--purple);box-shadow:0 3px 0 var(--purple-soft)}
 .ot-entry-card.sched{background:linear-gradient(135deg,#ECFDF5 0%,#F5F3FF 100%);border-color:#10B981;box-shadow:0 3px 0 #D1FAE5}
 .ot-entry-card.writ{background:linear-gradient(135deg,#FFFBEB 0%,#FDF2F8 100%);border-color:#F59E0B;box-shadow:0 3px 0 #FEF3C7}
@@ -106,11 +107,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 .duo-tag{font-size:11px;font-weight:900;color:var(--pink);margin-bottom:5px;display:inline-block}
 .duo-text{font-size:16px;font-weight:800;color:var(--brown);line-height:1.6;white-space:pre-line}
 .blank-box{display:inline-flex;align-items:center;justify-content:center;min-width:82px;height:30px;margin:0 5px;padding:0 10px;vertical-align:middle;background:#FFF;border:2px solid var(--purple);border-bottom-width:4px;border-radius:10px;box-shadow:inset 0 2px 4px rgba(139,92,246,.12)}
-.answer-zone{min-height:64px;border:2px dashed var(--purple);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;background:#FFF;touch-action:none}
-.chip-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
-.chip{background:#FFF;border:2px solid var(--border);border-bottom-width:4px;padding:8px 12px;border-radius:14px;font-size:14px;font-weight:800;color:var(--brown);user-select:none}
-.chip.selected{background:var(--purple-soft);border-color:var(--purple);color:var(--purple-dark);cursor:grab}.chip.used{opacity:.22;pointer-events:none}
+.drag-hint{font-size:11.5px;font-weight:800;color:var(--purple);margin-bottom:6px;text-align:center}
+.answer-zone{min-height:76px;border:2.5px dashed var(--purple);border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;align-content:flex-start;margin-bottom:12px;background:#FAF8FF;touch-action:none}
+.answer-zone:empty::before{content:"아래 단어 블록을 여기로 끌어다 놓으세요 👆";font-size:12.5px;font-weight:700;color:var(--muted);pointer-events:none}
+.chip-bank{min-height:76px;border:2px solid var(--border);border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;align-content:flex-start;margin-bottom:12px;background:var(--surface2);touch-action:none}
+.chip-bank:empty::before{content:"모든 블록을 사용했어요!";font-size:12px;font-weight:700;color:var(--muted);pointer-events:none}
+.chip{background:#FFF;border:2px solid var(--border);border-bottom-width:4px;padding:9px 13px;border-radius:14px;font-size:14px;font-weight:800;color:var(--brown);user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none}
+.chip:active{cursor:grabbing}
+.answer-zone .chip{background:var(--purple-soft);border-color:var(--purple);color:var(--purple-dark)}
 .sortable-ghost{opacity:.35;transform:scale(.95)}
+.sortable-chosen{box-shadow:0 6px 16px rgba(139,92,246,.28);transform:scale(1.04)}
 .chat-stage{background:var(--surface2);border:2px solid var(--border);border-radius:20px;padding:14px;margin-bottom:14px;min-height:160px;display:flex;flex-direction:column;gap:10px}
 .chat-row{display:flex;align-items:flex-end;gap:8px;user-select:none}.chat-row.right{flex-direction:row-reverse}
 .chat-av{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--purple);background:#FFF;flex-shrink:0}.chat-row.right .chat-av{border-color:var(--pink)}
@@ -179,6 +185,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 </header>
 
 <main class="container">
+  <div id="syncErrBanner" class="sync-err hidden">
+    <span id="syncErrText">시트 데이터를 불러오지 못했습니다.</span>
+    <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;white-space:nowrap;" onclick="retrySheetSync()">재시도</button>
+  </div>
+
   <section id="tab-home">
     <div class="card" style="padding:10px 12px;">
       <div class="top-strip">
@@ -269,7 +280,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
       <div id="quizQuestion" class="duo-text" style="margin-bottom:14px;"></div>
       <div id="quizOptions"></div>
       <div id="quizFeedback" class="feedback-bar hidden"></div>
-      <button type="button" id="quizNextBtn" class="btn btn-primary btn-full hidden" style="margin-top:12px;" onclick="nextQuizQuestion()">NEXT →</button>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="prevQuizQuestion()">← 이전</button>
+        <button type="button" id="quizNextBtn" class="btn btn-primary" style="flex:1;" onclick="nextQuizQuestion()">다음 →</button>
+      </div>
     </div>
     <div id="quizResult" class="card hidden" style="text-align:center;">
       <img src="성균관대_01_2.jpg" style="width:90px;height:90px;object-fit:contain;">
@@ -286,12 +300,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 10px;" onclick="showBuilderSetup()">← 카드</button>
         <span style="font-size:13px;font-weight:900;color:var(--purple);" id="builderCounter">CLEAR 0/3</span>
-        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 10px;" onclick="nextSentence()">SKIP →</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 10px;" onclick="nextSentence()">다음 →</button>
       </div>
       <div class="duo-prompt"><span class="duo-tag" id="builderGrammarTag">1과</span><div class="duo-text" id="builderPromptText"></div></div>
+      <div class="drag-hint">✋ 단어 블록을 길게 눌러 위 빈칸으로 드래그하세요 (순서 이동·제거도 드래그)</div>
       <div class="answer-zone" id="answerZone"></div>
       <div class="chip-bank" id="chipBank"></div>
-      <div style="display:flex;gap:10px;"><button type="button" class="btn btn-icon" onclick="clearAnswerZone()">↺</button><button type="button" class="btn btn-primary" style="flex:1;" onclick="checkSentence()">CHECK</button></div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" class="btn btn-icon" onclick="clearAnswerZone()" title="초기화">↺</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="checkSentence()">CHECK</button>
+      </div>
       <div id="builderFeedback" class="feedback-bar hidden"></div>
     </div>
   </section>
@@ -497,11 +515,11 @@ let state={
   classStats:{},topWrongs:[],topHards:[],pendingUsers:[],approvedUsers:[],
   regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
   quizMenu:'main',quizFilter:'L1',builderMenu:'main',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
-  dlgSelected:[],dlgPool:[],builderQueue:[],builderIdx:0,selectedChips:[],
-  fcQueue:[],fcIdx:0,fcCorrect:0,builderCorrect:0,quizQueue:[],quizIdx:0,quizCorrect:0,quizWrongs:[],_vList:[]
+  dlgSelected:[],dlgPool:[],builderQueue:[],builderIdx:0,
+  fcQueue:[],fcIdx:0,fcCorrect:0,builderCorrect:0,quizQueue:[],quizIdx:0,quizCorrect:0,quizWrongs:[],quizAnswered:{},_vList:[]
 };
 const expCache=JSON.parse(localStorage.getItem('skku3_exp_cache')||'{}');
-let chipSortable=null,chatSortable=null;
+let zoneSortable=null,bankSortable=null,chatSortable=null;
 const seenMap=JSON.parse(localStorage.getItem('skku3_seen')||'{}');
 function getSeenKey(t,x){return`${t}:${x.lesson||0}:${(x.question||x.prompt||'').slice(0,40)}`}
 function markSeen(t,x){if(!x)return;seenMap[getSeenKey(t,x)]=Date.now();localStorage.setItem('skku3_seen',JSON.stringify(seenMap))}
@@ -516,6 +534,7 @@ function openOtModal(){switchOtTab('sched');openModal('otModal')}
 function switchOtTab(tab){['sched','links','grade','rule'].forEach(t=>$('ot-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#otModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.ot===tab))}
 function openWritingModal(){switchWrTab('rule');openModal('writingModal')}
 function switchWrTab(tab){['rule','t1','t2'].forEach(t=>$('wr-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#writingModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.wr===tab))}
+function parseMaybeArr(v){if(Array.isArray(v))return v;if(typeof v==='string'){try{const p=JSON.parse(v);if(Array.isArray(p))return p}catch(e){}}return null}
 
 async function init(){
   LESSONS.forEach(L=>{const ex=(typeof FULL_VOCAB!=='undefined'&&Array.isArray(FULL_VOCAB[L.id]))?FULL_VOCAB[L.id]:[];L.vocab=[...new Set([...ex,...L.vocab])].map(w=>Array.isArray(w)?w:[w])});
@@ -524,36 +543,64 @@ async function init(){
   const lo=LESSONS.map(l=>`<option value="${l.id}">📌 ${l.id}과 · ${l.title}</option>`).join('');
   ['homeLessonSelect','vocabLessonSelect','fcLessonSelect'].forEach(id=>$(id).innerHTML=lo);
   $('dlgLessonSelect').innerHTML=LESSONS.map(l=>`<option value="${l.id}">💬 ${l.id}과 · ${l.title}</option>`).join('');
-  renderAvatarGrid('regAvatarGrid',state.regAvatar,a=>{state.regAvatar=a;$('authHeroImg').src=a;renderAvatarGrid('regAvatarGrid',a,arguments.callee)});
-  await loadFromSheet();
+  function pickRegAv(a){state.regAvatar=a;$('authHeroImg').src=a;renderAvatarGrid('regAvatarGrid',a,pickRegAv)}
+  renderAvatarGrid('regAvatarGrid',state.regAvatar,pickRegAv);
+
+  const cached=localStorage.getItem('skku3_sheet_cache');
+  if(cached){try{applySheetResponse(JSON.parse(cached))}catch(e){}}
+
   if(state.user){
     state.user.className=normalizeClass(state.user.className);$('authScreen').classList.add('hidden');
     $('langPicker').value=state.user.lang||'en';state.todayLesson=state.user.todayLesson||1;state.vocabLesson=state.todayLesson;
     state.quizFilter='L'+state.todayLesson;state.builderFilter='L'+state.todayLesson;state.dlgLesson=state.todayLesson;renderAll();
   }
+  await loadFromSheet();
+  if(state.user)renderAll();
 }
-function enterAsTester(){
-  state.user={id:'tester',name:'테스터',lang:'en',className:state.classNames[0]||'F반',avatar:AVATARS[0],streak:3,lastGrapeDate:'',grapes:12,shields:1,todayLesson:1,missionDate:getKstDate(),missions:{vocab:false,quiz:false,builder:false},isTester:true};
-  localStorage.setItem('skku3_user',JSON.stringify(state.user));$('authScreen').classList.add('hidden');$('langPicker').value='en';renderAll();toast('🧪 테스터 모드로 입장했습니다!');
+
+function applySheetResponse(res){
+  if(!res||!res.ok)return false;
+  const d=res.data||res;
+  const cn=parseMaybeArr(d.classNames);if(cn&&cn.length>=2)state.classNames=cn;
+  const vb=parseMaybeArr(d.vocab);if(vb&&vb.length)state.vocabQuizBank=vb;
+  const qz=parseMaybeArr(d.quiz);if(qz&&qz.length)state.quizBank=qz;
+  const bd=parseMaybeArr(d.builder);if(bd&&bd.length)state.builderBank=bd;
+  const dl=parseMaybeArr(d.dialogue);if(dl&&dl.length)state.dialogueBank=dl;
+  if(res.classStats)state.classStats=res.classStats;
+  if(Array.isArray(res.topWrongs))state.topWrongs=res.topWrongs;
+  if(Array.isArray(res.topHards))state.topHards=res.topHards;
+  if(Array.isArray(res.pendingUsers))state.pendingUsers=res.pendingUsers;
+  if(Array.isArray(res.approvedUsers))state.approvedUsers=res.approvedUsers;
+  return true;
 }
+
+function showSyncErr(msg){$('syncErrText').textContent=msg;$('syncErrBanner').classList.remove('hidden')}
+function hideSyncErr(){$('syncErrBanner').classList.add('hidden')}
+async function retrySheetSync(){toast('시트 다시 불러오는 중...');await loadFromSheet();if(state.user)renderAll()}
+
 async function loadFromSheet(){
   try{
-    const res=await fetch(GAS_URL).then(r=>r.json());
-    if(res.ok){
-      if(res.data){
-        if(Array.isArray(res.data.classNames)&&res.data.classNames.length>=2)state.classNames=res.data.classNames;
-        if(Array.isArray(res.data.vocab)&&res.data.vocab.length)state.vocabQuizBank=res.data.vocab;
-        if(Array.isArray(res.data.quiz)&&res.data.quiz.length)state.quizBank=res.data.quiz;
-        if(Array.isArray(res.data.builder)&&res.data.builder.length)state.builderBank=res.data.builder;
-        if(Array.isArray(res.data.dialogue)&&res.data.dialogue.length)state.dialogueBank=res.data.dialogue;
-      }
-      if(res.classStats)state.classStats=res.classStats;
-      if(Array.isArray(res.topWrongs))state.topWrongs=res.topWrongs;
-      if(Array.isArray(res.topHards))state.topHards=res.topHards;
-      if(Array.isArray(res.pendingUsers))state.pendingUsers=res.pendingUsers;
-      if(Array.isArray(res.approvedUsers))state.approvedUsers=res.approvedUsers;
-    }
-  }catch(e){}
+    const sep=GAS_URL.includes('?')?'&':'?';
+    const resp=await fetch(GAS_URL+sep+'t='+Date.now(),{redirect:'follow'});
+    const txt=await resp.text();
+    let res;
+    try{res=JSON.parse(txt)}catch(pe){showSyncErr('⚠️ 시트 응답 오류(배포 권한 확인 필요)');return false}
+    if(!res.ok){showSyncErr('⚠️ 시트 오류: '+(res.error||'응답 실패'));return false}
+    applySheetResponse(res);
+    try{localStorage.setItem('skku3_sheet_cache',JSON.stringify(res))}catch(e){}
+    hideSyncErr();
+    return true;
+  }catch(e){
+    showSyncErr('⚠️ 시트 연결 실패('+(e&&e.message?e.message:'네트워크 오류')+')');
+    return false;
+  }
+}
+
+async function enterAsTester(){
+  state.user={id:'tester',name:'테스터',lang:'en',className:state.classNames[0]||'F반',avatar:AVATARS[0],streak:3,lastGrapeDate:'',grapes:12,shields:1,todayLesson:1,missionDate:getKstDate(),missions:{vocab:false,quiz:false,builder:false},isTester:true};
+  localStorage.setItem('skku3_user',JSON.stringify(state.user));$('authScreen').classList.add('hidden');$('langPicker').value='en';
+  renderAll();toast('🧪 테스터 모드로 입장했습니다!');
+  await loadFromSheet();renderAll();
 }
 function logStatToSheet(action,id,label){if(state.user&&state.user.isTester)return;postGas({action,id,label}).catch(()=>{})}
 async function getLocalizedExp(text,forceLang){
@@ -574,7 +621,7 @@ async function doRegister(){
   const name=$('regName').value.trim(),id=$('regId').value.trim(),pw=$('regPw').value.trim(),lang=$('regLang').value;let className=$('regClass').value.trim();
   if(!name||!id||!pw||!className)return toast('이름, ID, 비밀번호, 반을 모두 입력하세요');className=normalizeClass(className);
   const newUser={id,password:pw,name,lang,className,avatar:state.regAvatar,streak:0,lastGrapeDate:'',grapes:0,shields:0,todayLesson:1,missionDate:'',missions:{vocab:false,quiz:false,builder:false}};toast('가입 중...');
-  try{const res=await postGas({action:'register',id,user:newUser});if(!res.ok)return toast(res.error||'가입 실패');state.user=res.user||newUser;localStorage.setItem('skku3_user',JSON.stringify(state.user));$('authScreen').classList.add('hidden');$('langPicker').value=state.user.lang||'en';renderAll();toast('🎉 가입 완료! 바로 학습을 시작하세요.')}catch(e){toast('서버 연결 오류')}
+  try{const res=await postGas({action:'register',id,user:newUser});if(!res.ok)return toast(res.error||'가입 실패');state.user=res.user||newUser;localStorage.setItem('skku3_user',JSON.stringify(state.user));$('authScreen').classList.add('hidden');$('langPicker').value=state.user.lang||'en';await loadFromSheet();renderAll();toast('🎉 가입 완료! 바로 학습을 시작하세요.')}catch(e){toast('서버 연결 오류')}
 }
 function logout(){if(!confirm('로그아웃할까요?'))return;state.user=null;localStorage.removeItem('skku3_user');$('authScreen').classList.remove('hidden')}
 function changeLang(l){if(!state.user)return;state.user.lang=l;saveUser();renderVocabList()}
@@ -663,12 +710,16 @@ function speakKo(t,pitch=1){if(!('speechSynthesis'in window))return;speechSynthe
 
 function initFcQueue(){
   $('fcLessonSelect').value=state.vocabLesson;
-  let pool=state.vocabQuizBank.filter(q=>Number(q.lesson)===state.vocabLesson);
-  if(!pool.length)pool=state.vocabQuizBank;
-  state.fcQueue=pickPrioritized(pool,'v');state.fcIdx=0;
+  const pool=state.vocabQuizBank.filter(q=>Number(q.lesson)===state.vocabLesson);
+  state.fcQueue=pool.length?pickPrioritized(pool,'v'):[];
+  state.fcIdx=0;
 }
 function renderFlashcardQuiz(){
-  if(!state.fcQueue.length)initFcQueue();
+  if(!state.fcQueue.length){
+    $('fcLessonTag').textContent=`${state.vocabLesson}과 어휘 퀴즈`;
+    $('fcQuestionText').textContent=`아직 ${state.vocabLesson}과 어휘 퀴즈가 등록되지 않았습니다.\n다른 단원을 선택하거나 관리자 모드에서 어휘 JSON을 추가해 주세요.`;
+    $('fcOptions').innerHTML='';$('fcFeedback').classList.add('hidden');return;
+  }
   const q=state.fcQueue[state.fcIdx];if(!q)return;
   markSeen('v',q);
   $('fcLessonTag').textContent=`${q.lesson}과 어휘 퀴즈`;
@@ -723,9 +774,9 @@ function startQuiz(lim=8){
   else if(state.quizFilter==='FINAL')p=state.quizBank.filter(q=>Number(q.lesson)>=9&&Number(q.lesson)<=16);
   else if(state.quizFilter.startsWith('L')){const lid=Number(state.quizFilter.slice(1));p=state.quizBank.filter(q=>Number(q.lesson)===lid)}
   else if(state.quizFilter!=='ALL')p=state.quizBank.filter(q=>q.category===state.quizFilter);
-  if(!p.length)p=state.quizBank;
+  if(!p.length){toast('이 범위에 등록된 문제가 없습니다.');return}
   state.quizQueue=pickPrioritized(p,'q',lim);state.quizQueue.forEach(q=>markSeen('q',q));
-  state.quizIdx=0;state.quizCorrect=0;state.quizWrongs=[];
+  state.quizIdx=0;state.quizCorrect=0;state.quizWrongs=[];state.quizAnswered={};
   $('quizSetup').classList.add('hidden');$('quizResult').classList.add('hidden');$('quizActive').classList.remove('hidden');renderQuizQ();
 }
 function renderQuizQ(){
@@ -736,26 +787,38 @@ function renderQuizQ(){
   const p=$('quizPassage');if(q.passage){$('quizPassageText').textContent=q.passage;p.classList.remove('hidden')}else p.classList.add('hidden');
   $('quizQuestion').innerHTML=q.question.replace(/\(\s*\)/g,'<span class="blank-box"></span>');
   $('quizOptions').innerHTML=q.options.map((o,i)=>`<button type="button" class="opt-btn" id="opt_${i}" onclick="pickOpt(${i})">${i+1}. ${o}</button>`).join('');
-  $('quizFeedback').classList.add('hidden');$('quizNextBtn').classList.add('hidden');
+  $('quizFeedback').classList.add('hidden');
+  $('quizNextBtn').textContent=(state.quizIdx+1>=state.quizQueue.length)?'결과 보기 →':'다음 →';
+  if(state.quizAnswered[state.quizIdx]!==undefined){
+    const picked=state.quizAnswered[state.quizIdx];
+    document.querySelectorAll('#quizOptions .opt-btn').forEach(b=>b.disabled=true);
+    if(picked===q.answer)$('opt_'+picked).classList.add('correct');
+    else{$('opt_'+picked).classList.add('wrong');$('opt_'+q.answer).classList.add('correct')}
+  }
 }
 async function pickOpt(idx){
+  if(state.quizAnswered[state.quizIdx]!==undefined)return;
+  state.quizAnswered[state.quizIdx]=idx;
   const q=state.quizQueue[state.quizIdx];document.querySelectorAll('#quizOptions .opt-btn').forEach(b=>b.disabled=true);
   const fb=$('quizFeedback');fb.classList.remove('hidden','ok','no');const expId='exp_'+Date.now();
   if(idx===q.answer){$('opt_'+idx).classList.add('correct');state.quizCorrect++;fb.classList.add('ok');fb.innerHTML=`⭕ <span id="${expId}">...</span>`}
   else{
     $('opt_'+idx).classList.add('wrong');$('opt_'+q.answer).classList.add('correct');
-    state.quizWrongs.push({q:q.question,a:q.options[q.answer]});state.quizQueue.push(q);
+    state.quizWrongs.push({q:q.question,a:q.options[q.answer]});
     logStatToSheet('logWrong',`q_${q.lesson}_${q.category}`,`[${q.lesson}과/${q.category}] ${q.question.slice(0,22)}...`);
     fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span></div></div>`;
   }
-  $('quizNextBtn').classList.remove('hidden');
   const translated=await getLocalizedExp(q.explanation||'');const expEl=$(expId);if(expEl)expEl.textContent=translated;
 }
+function prevQuizQuestion(){
+  if(state.quizIdx>0){state.quizIdx--;renderQuizQ()}
+  else toast('첫 번째 문제입니다.');
+}
 function nextQuizQuestion(){
-  if(++state.quizIdx<state.quizQueue.length)renderQuizQ();
+  if(state.quizIdx+1<state.quizQueue.length){state.quizIdx++;renderQuizQ()}
   else{
     $('quizActive').classList.add('hidden');$('quizResult').classList.remove('hidden');
-    const r=state.quizCorrect/state.quizQueue.length;
+    const r=state.quizQueue.length?(state.quizCorrect/state.quizQueue.length):0;
     $('resScoreText').textContent=`${state.quizCorrect} / ${state.quizQueue.length} (${Math.round(r*100)}%)`;
     if(r>=.8){$('resPassMsg').style.color='var(--purple)';$('resPassMsg').textContent='PASS ✓ (80%+)';completeMission('quiz')}
     else{$('resPassMsg').style.color='var(--danger)';$('resPassMsg').textContent='80% 이상 달성 시 미션 완료!'}
@@ -793,9 +856,17 @@ function startBuilder(fv){
   else if(fv==='FINAL')list=state.builderBank.filter(b=>Number(b.lesson)>=9&&Number(b.lesson)<=16);
   else if(fv.startsWith('L')){const lid=Number(fv.slice(1));list=state.builderBank.filter(b=>Number(b.lesson)===lid)}
   else if(fv!=='ALL')list=state.builderBank.filter(b=>b.category===fv);
-  if(!list.length)list=state.builderBank;
+  if(!list.length){toast('이 범위에 등록된 문장이 없습니다.');return}
   state.builderQueue=pickPrioritized(list,'b',10);state.builderQueue.forEach(b=>markSeen('b',b));state.builderIdx=0;
   $('builderSetup').classList.add('hidden');$('builderActive').classList.remove('hidden');renderSentenceBuilder();
+}
+function initDragBuilder(){
+  if(zoneSortable)zoneSortable.destroy();
+  if(bankSortable)bankSortable.destroy();
+  if(!window.Sortable)return;
+  const opts={group:'sentence-chips',animation:150,ghostClass:'sortable-ghost',chosenClass:'sortable-chosen',fallbackOnBody:true,swapThreshold:.65,touchStartThreshold:3};
+  zoneSortable=Sortable.create($('answerZone'),opts);
+  bankSortable=Sortable.create($('chipBank'),opts);
 }
 function renderSentenceBuilder(){
   if(!state.builderQueue.length)return showBuilderSetup();
@@ -804,25 +875,22 @@ function renderSentenceBuilder(){
   $('builderCounter').textContent=`CLEAR ${state.builderCorrect}/3`;
   $('builderGrammarTag').textContent=`${item.lesson}과 · ${item.category||'문장'}`;
   $('builderPromptText').innerHTML=item.prompt.replace(/\(\s*\)/g,'<span class="blank-box"></span>');
-  state.selectedChips=[];state._tokens=[...item.tokens,...(item.dist||[])].map((t,i)=>({id:i,text:t})).sort(()=>Math.random()-.5);
-  $('builderFeedback').classList.add('hidden');renderChips();
+  state._tokens=[...item.tokens,...(item.dist||[])].map((t,i)=>({id:i,text:t})).sort(()=>Math.random()-.5);
+  $('answerZone').innerHTML='';
+  $('chipBank').innerHTML=state._tokens.map(c=>`<div class="chip" data-text="${c.text.replace(/"/g,'&quot;')}">${c.text}</div>`).join('');
+  $('builderFeedback').classList.add('hidden');
+  initDragBuilder();
 }
-function renderChips(){
-  const zone=$('answerZone');
-  zone.innerHTML=state.selectedChips.map(c=>`<button type="button" class="chip selected" data-id="${c.id}" onclick="removeChip(${c.id})">${c.text}</button>`).join('')||'<span style="font-size:12px;color:var(--muted);">...</span>';
-  const used=new Set(state.selectedChips.map(c=>c.id));
-  $('chipBank').innerHTML=state._tokens.map(c=>`<button type="button" class="chip ${used.has(c.id)?'used':''}" onclick="addChip(${c.id})">${c.text}</button>`).join('');
-  if(chipSortable)chipSortable.destroy();
-  if(state.selectedChips.length>1&&window.Sortable){
-    chipSortable=Sortable.create(zone,{animation:150,ghostClass:'sortable-ghost',onEnd:()=>{const order=Array.from(zone.querySelectorAll('.chip.selected')).map(el=>Number(el.dataset.id));state.selectedChips=order.map(id=>state._tokens.find(t=>t.id===id)).filter(Boolean)}});
-  }
+function clearAnswerZone(){
+  const bank=$('chipBank'),zone=$('answerZone');
+  Array.from(zone.querySelectorAll('.chip')).forEach(el=>bank.appendChild(el));
+  $('builderFeedback').classList.add('hidden');
 }
-function addChip(id){const f=state._tokens.find(c=>c.id===id);if(f){state.selectedChips.push(f);renderChips()}}
-function removeChip(id){state.selectedChips=state.selectedChips.filter(c=>c.id!==id);renderChips()}
-function clearAnswerZone(){state.selectedChips=[];renderChips()}
 function checkSentence(){
-  const target=state._item.tokens.join(' ').trim(),ans=state.selectedChips.map(c=>c.text).join(' ').trim();
+  const target=state._item.tokens.join(' ').trim();
+  const ans=Array.from($('answerZone').querySelectorAll('.chip')).map(el=>el.textContent.trim()).join(' ').trim();
   const fb=$('builderFeedback');fb.classList.remove('hidden','ok','no');
+  if(!ans){fb.classList.add('no');fb.innerHTML='❌ 단어 블록을 위 빈칸으로 드래그해서 문장을 만들어 보세요!';return}
   if(ans===target){
     fb.classList.add('ok');fb.innerHTML=`⭕ ${target}`;speakKo(target);
     state.builderCorrect++;$('builderCounter').textContent=`CLEAR ${state.builderCorrect}/3`;
