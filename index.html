@@ -734,7 +734,7 @@ async function pickFcOpt(idx){
   if(idx===q.answer){
     $('fcopt_'+idx).classList.add('correct');fb.classList.add('ok');
     fb.innerHTML=`⭕ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span>`;
-    speakKo(q.options[q.answer]);state.fcCorrect=(state.fcCorrect||0)+1;
+    state.fcCorrect=(state.fcCorrect||0)+1;
     if(state.fcCorrect>=5)completeMission('vocab');
   }else{
     $('fcopt_'+idx).classList.add('wrong');$('fcopt_'+q.answer).classList.add('correct');
@@ -892,7 +892,7 @@ function checkSentence(){
   const fb=$('builderFeedback');fb.classList.remove('hidden','ok','no');
   if(!ans){fb.classList.add('no');fb.innerHTML='❌ 단어 블록을 위 빈칸으로 드래그해서 문장을 만들어 보세요!';return}
   if(ans===target){
-    fb.classList.add('ok');fb.innerHTML=`⭕ ${target}`;speakKo(target);
+    fb.classList.add('ok');fb.innerHTML=`⭕ ${target}`;
     state.builderCorrect++;$('builderCounter').textContent=`CLEAR ${state.builderCorrect}/3`;
     if(state.builderCorrect>=3)completeMission('builder');
   }else{
@@ -928,10 +928,10 @@ function resetDialogueOrder(){state.dlgSelected=[];$('dlgFeedback').classList.ad
 function checkDialogue(){
   const dlg=state._curDlg,exp=dlg.lines.slice(1).map((_,i)=>i+1),act=state.dlgSelected.map(x=>x.id);
   const fb=$('dlgFeedback');fb.classList.remove('hidden','ok','no');
-  if(act.length===exp.length&&act.every((v,i)=>v===exp[i])){fb.classList.add('ok');fb.innerHTML=`⭕ 완벽한 대화예요! <strong>🔊</strong>을 눌러 따라 말해 보세요.`;$('dlgListenBtn').classList.remove('hidden');playFullDialogue()}
+  if(act.length===exp.length&&act.every((v,i)=>v===exp[i])){fb.classList.add('ok');fb.innerHTML=`⭕ 완벽한 대화예요! <strong>🔊</strong>을 눌러 따라 말해 보세요.`;$('dlgListenBtn').classList.remove('hidden');}
   else{fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ 말풍선을 위아래로 끌어 순서를 맞춰 보세요!</div></div>`}
 }
-function playFullDialogue(){if(!('speechSynthesis'in window)||!state._curDlg)return;speechSynthesis.cancel();state._curDlg.lines.forEach(ln=>{const u=new SpeechSynthesisUtterance(ln.text);u.lang='ko-KR';u.rate=.92;u.pitch=ln.sp==='B'?1.15:.9;speechSynthesis.speak(u)})}
+function {if(!('speechSynthesis'in window)||!state._curDlg)return;speechSynthesis.cancel();state._curDlg.lines.forEach(ln=>{const u=new SpeechSynthesisUtterance(ln.text);u.lang='ko-KR';u.rate=.92;u.pitch=ln.sp==='B'?1.15:.9;speechSynthesis.speak(u)})}
 function nextDialogue(){state.dlgIdx++;loadDialogue()}
 
 function openModal(id){$(id).classList.add('open')}
