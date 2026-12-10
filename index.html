@@ -179,7 +179,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 <header class="topbar">
   <div class="brand"><img id="hdrAvatar" src="성균관대_33.jpg" class="avatar-mini" onclick="openAvatarChange()"><span id="hdrUserName">3급</span></div>
   <div style="display:flex;align-items:center;gap:6px;">
-    <button type="button" id="hdrAdminBtn" class="btn btn-pink btn-sm hidden" style="padding:5px 9px;font-size:11px;white-space:nowrap;" onclick="openAdminDirect()">⚙ 관리자</button>
     <select id="langPicker" class="lang-select" onchange="changeLang(this.value)"></select>
     <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 9px;font-size:11px;" onclick="logout()">로그아웃</button>
   </div>
@@ -552,8 +551,7 @@ async function init(){
   if(cached){try{applySheetResponse(JSON.parse(cached))}catch(e){}}
 
   if(state.user){
-    if(!state.user.isTester)state.user.className=normalizeClass(state.user.className);else state.user.className='3급';
-    $('authScreen').classList.add('hidden');
+    state.user.className=normalizeClass(state.user.className);$('authScreen').classList.add('hidden');
     $('langPicker').value=state.user.lang||'en';state.todayLesson=state.user.todayLesson||1;state.vocabLesson=state.todayLesson;
     state.quizFilter='L'+state.todayLesson;state.builderFilter='L'+state.todayLesson;state.dlgLesson=state.todayLesson;renderAll();
   }
@@ -600,7 +598,7 @@ async function loadFromSheet(){
 }
 
 async function enterAsTester(){
-  state.user={id:'tester',name:'테스터',lang:'en',className:'3급',avatar:AVATARS[0],streak:3,lastGrapeDate:'',grapes:12,shields:1,todayLesson:1,missionDate:getKstDate(),missions:{vocab:false,quiz:false,builder:false},isTester:true};
+  state.user={id:'tester',name:'테스터',lang:'en',className:state.classNames[0]||'F반',avatar:AVATARS[0],streak:3,lastGrapeDate:'',grapes:12,shields:1,todayLesson:1,missionDate:getKstDate(),missions:{vocab:false,quiz:false,builder:false},isTester:true};
   localStorage.setItem('skku3_user',JSON.stringify(state.user));$('authScreen').classList.add('hidden');$('langPicker').value='en';
   renderAll();toast('🧪 테스터 모드로 입장했습니다!');
   await loadFromSheet();renderAll();
@@ -615,7 +613,7 @@ async function getLocalizedExp(text,forceLang){
 function renderAvatarGrid(elId,sel,onPick){const el=$(elId);el.innerHTML=AVATARS.map(a=>`<button type="button" class="avatar-opt ${a===sel?'selected':''}" data-av="${a}"><img src="${a}"></button>`).join('');el.querySelectorAll('.avatar-opt').forEach(b=>b.onclick=()=>onPick(b.dataset.av))}
 function openAvatarChange(){if(!state.user)return;renderAvatarGrid('changeAvatarGrid',state.user.avatar||AVATARS[0],a=>{state.user.avatar=a;saveUser();$('hdrAvatar').src=a;closeModal('avatarModal')});openModal('avatarModal')}
 function switchAuthTab(m){$('tabLoginBtn').classList.toggle('active',m==='login');$('tabRegBtn').classList.toggle('active',m==='register');$('loginForm').classList.toggle('hidden',m!=='login');$('registerForm').classList.toggle('hidden',m!=='register')}
-function saveUser(){if(!state.user)return;if(!state.user.isTester)state.user.className=normalizeClass(state.user.className);localStorage.setItem('skku3_user',JSON.stringify(state.user));if(!state.user.isTester)postGas({action:'syncUser',id:state.user.id,user:state.user}).catch(()=>{})}
+function saveUser(){if(!state.user)return;state.user.className=normalizeClass(state.user.className);localStorage.setItem('skku3_user',JSON.stringify(state.user));if(!state.user.isTester)postGas({action:'syncUser',id:state.user.id,user:state.user}).catch(()=>{})}
 async function doLogin(){
   const id=$('loginId').value.trim(),pw=$('loginPw').value.trim();if(!id||!pw)return toast('ID / Password 확인');toast('로그인 중...');
   try{const res=await postGas({action:'login',id,password:pw});if(!res.ok)return toast(res.error||'로그인 실패');res.user.className=normalizeClass(res.user.className);state.user=res.user;localStorage.setItem('skku3_user',JSON.stringify(state.user));$('authScreen').classList.add('hidden');$('langPicker').value=state.user.lang||'en';await loadFromSheet();renderAll()}catch(e){toast('서버 연결 오류')}
@@ -637,7 +635,7 @@ function goTab(tab){
   if(tab==='dialogue'){$('dlgLessonSelect').value=state.dlgLesson;loadDialogue()}
 }
 function refreshFcSelect(){const el=$('fcLessonSelect');if(!el)return;el.innerHTML=LESSONS.map(l=>{const c=state.vocabQuizBank.filter(q=>getLessonNum(q.lesson)===l.id).length;return`<option value="${l.id}">📌 ${l.id}과 · ${l.title} (${c}문제)</option>`}).join('');el.value=state.vocabLesson}
-function renderAll(){if(!state.user)return;ensureTodayMissions();$('hdrUserName').textContent=state.user.isTester?`${state.user.name} · 3급`:`${state.user.name} · ${normalizeClass(state.user.className)}`;$('hdrAdminBtn').classList.toggle('hidden',!state.user.isTester);$('hdrAvatar').src=state.user.avatar||AVATARS[0];refreshFcSelect();renderHome();renderVocabList();renderQuizCards();renderBuilderCards();$('dlgLessonSelect').value=state.dlgLesson}
+function renderAll(){if(!state.user)return;ensureTodayMissions();$('hdrUserName').textContent=`${state.user.name} · ${normalizeClass(state.user.className)}`;$('hdrAvatar').src=state.user.avatar||AVATARS[0];refreshFcSelect();renderHome();renderVocabList();renderQuizCards();renderBuilderCards();$('dlgLessonSelect').value=state.dlgLesson}
 function selectTodayLesson(id){state.todayLesson=id;state.vocabLesson=id;state.openGIdx=-1;state.quizFilter='L'+id;state.builderFilter='L'+id;state.dlgLesson=id;state.user.todayLesson=id;saveUser();renderHome();renderVocabList();renderQuizCards();renderBuilderCards()}
 function startTodayMission(s){if(s==='vocab'){state.vocabLesson=state.todayLesson;goTab('flashcard')}else if(s==='quiz'){state.quizFilter='L'+state.todayLesson;goTab('quiz');startQuiz()}else if(s==='builder'){goTab('builder');startBuilder('L'+state.todayLesson)}}
 function startQuick4Quiz(){state.quizFilter='L'+state.todayLesson;goTab('quiz');startQuiz(4)}
@@ -677,7 +675,7 @@ function renderHome(){
   else bg.textContent=`🔥 팽팽한 동점!`;
   const s1=$('sideC1'),s2=$('sideC2');
   s1.textContent=`${v1>v2?'👑 ':''}${c1} · ${v1}🍇 (${p1}%)`;s2.textContent=`${v2>v1?'👑 ':''}${c2} · ${v2}🍇 (${p2}%)`;
-  s1.classList.toggle('my',!state.user.isTester&&normCls===c1);s2.classList.toggle('my',!state.user.isTester&&normCls===c2);
+  s1.classList.toggle('my',normCls===c1);s2.classList.toggle('my',normCls===c2);
   $('homeLessonSelect').value=state.todayLesson;renderHomeGrammar4();
   const m=state.user.missions;['vocab','quiz','builder'].forEach(k=>{const el=$('ms-'+k);el.classList.toggle('done',m[k]);el.querySelector('.m-badge').textContent=m[k]?'CLEAR ✓':'GO'});
   const coords=[[50,42],[78,42],[106,42],[134,42],[162,42],[190,42],[36,66],[64,66],[92,66],[120,66],[148,66],[176,66],[204,66],[36,90],[64,90],[92,90],[120,90],[148,90],[176,90],[204,90],[64,114],[92,114],[120,114],[148,114],[176,114],[78,138],[106,138],[134,138],[162,138],[92,162],[120,162],[148,162],[106,186],[134,186],[120,210]];
@@ -945,18 +943,14 @@ function updateAdmInfo(){
   const vDist=LESSONS.map(l=>{const c=state.vocabQuizBank.filter(q=>getLessonNum(q.lesson)===l.id).length;return c?`${l.id}과:${c}`:''}).filter(Boolean).join(', ');
   $('admCountInfo').innerHTML=`어휘 ${state.vocabQuizBank.length} · 문법 ${state.quizBank.length} · 문장 ${state.builderBank.length} · 대화 ${state.dialogueBank.length}`+(vDist?`<div style="font-size:10px;color:var(--purple);margin-top:2px;">어휘 분포: ${vDist}</div>`:'');
 }
-async function openAdminDirect(){
-  $('admClass1').value=state.classNames[0];$('admClass2').value=state.classNames[1];
-  updateAdmInfo();openModal('adminModal');renderPendingList();renderApprovedList();
-  try{await loadFromSheet()}catch(e){}
-  renderPendingList();renderApprovedList();updateAdmInfo();
-  $('topHardsList').innerHTML=state.topHards.length?state.topHards.map((h,i)=>`<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join(''):'기록 없음';
-  $('topWrongsList').innerHTML=state.topWrongs.length?state.topWrongs.map((w,i)=>`<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join(''):'기록 없음';
-}
 async function verifyAdmin(){
   if($('adminPwInput').value==='1225'){
-    closeModal('adminAuthModal');
-    await openAdminDirect();
+    closeModal('adminAuthModal');$('admClass1').value=state.classNames[0];$('admClass2').value=state.classNames[1];
+    updateAdmInfo();openModal('adminModal');renderPendingList();renderApprovedList();
+    try{await loadFromSheet()}catch(e){}
+    renderPendingList();renderApprovedList();updateAdmInfo();
+    $('topHardsList').innerHTML=state.topHards.length?state.topHards.map((h,i)=>`<div style="padding:2px 0;">${i+1}. ${h.label} (${h.count})</div>`).join(''):'기록 없음';
+    $('topWrongsList').innerHTML=state.topWrongs.length?state.topWrongs.map((w,i)=>`<div style="padding:2px 0;">${i+1}. ${w.label} (${w.count})</div>`).join(''):'기록 없음';
   }else toast('PIN 오류');
 }
 function renderPendingList(){
