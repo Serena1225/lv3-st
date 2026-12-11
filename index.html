@@ -143,6 +143,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:260}
 .adm-box{padding:12px;border-radius:16px;margin-bottom:12px}.adm-t{font-size:12px;font-weight:900;margin-bottom:6px}
 .stack{display:flex;flex-direction:column;gap:10px}
+.wg-ex{margin-top:6px;display:flex;flex-direction:column;gap:5px}.wg-line{display:flex;align-items:center;gap:5px;overflow-x:auto;padding-bottom:2px}.wg-badge{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;flex-shrink:0}.wg-badge.ok{background:#EDE9FE;color:#6D28D9}.wg-badge.no{background:#FEE2E2;color:#DC2626}.wg-row{display:inline-flex;border:1.5px solid #8B5CF6;background:#FFF;border-radius:4px;flex-shrink:0}.wg-row.bad{border-color:#EF4444}.wg-c{width:23px;height:23px;border-right:1px solid #DDD6FE;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#3A2221;flex-shrink:0;position:relative}.wg-row.bad .wg-c{border-right-color:#FECACA}.wg-c:last-child{border-right:none}.wg-c.lb{align-items:flex-end;justify-content:flex-start;padding:0 0 1px 3px;font-size:13px;line-height:1}.wg-c.sp{background:#F5F3FF}.wg-c.hl{background:#EDE9FE;color:#6D28D9}.wg-c.err{background:#FEE2E2;color:#DC2626}.wg-out{font-size:13px;font-weight:900;color:#6D28D9;margin-left:1px;align-self:flex-end;line-height:1}
 </style>
 </head>
 <body>
@@ -213,9 +214,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
       <span class="ot-go" style="color:#059669;">보기 →</span>
     </button>
 
-    <button type="button" class="ot-entry-card writ" onclick="openWritingModal()">
-      <div><div class="ot-t1" style="color:#B45309;">✍️ 쓰기 과제 1 · 진로 (주의사항 &amp; 개요)</div><div class="ot-t2">400~600자 · 문어체 · 3급 문법 7개+ · 주제 1·2 개요</div></div>
-      <span class="ot-go" style="color:#D97706;">보기 →</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" class="ot-entry-card writ" style="margin-bottom:0;padding:10px 11px;" onclick="openWritingModal(1)">
+        <div><div class="ot-t1" style="color:#B45309;font-size:12.5px;">✍️ 쓰기 1 · 진로</div><div class="ot-t2" style="font-size:10.5px;">주의사항 · 주제 1·2 개요</div></div>
+      </button>
+      <button type="button" class="ot-entry-card writ" style="margin-bottom:0;padding:10px 11px;border-color:#EC4899;background:linear-gradient(135deg,#FDF2F8 0%,#FFFBEB 100%);box-shadow:0 3px 0 #FCE7F3;" onclick="openWritingModal(2)">
+        <div><div class="ot-t1" style="color:var(--pink-dark);font-size:12.5px;">✍️ 쓰기 2 · 살고 싶은 집</div><div class="ot-t2" style="font-size:10.5px;">주의사항 · 주제 1·2 개요</div></div>
+      </button>
+    </div>
+    <button type="button" class="ot-entry-card" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF 0%,#F5F3FF 100%);box-shadow:0 3px 0 #E0E7FF;" onclick="openWritingModal(1,'wg')">
+      <div><div class="ot-t1" style="color:#4338CA;">📝 원고지 사용법 (필수 10규칙 · 예시)</div><div class="ot-t2">한 칸 쓰기 · 쉼표/마침표 위치 · 숫자/영어 · 문단 들여쓰기</div></div>
+      <span class="ot-go" style="color:#4F46E5;">보기 →</span>
     </button>
 
     <div class="card">
@@ -365,11 +374,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 </div></div>
 
 <div id="writingModal" class="modal-bg" onclick="if(event.target===this)closeModal('writingModal')"><div class="modal-card">
-  <div class="card-hdr"><span>✍️ 쓰기 과제 1 · 진로</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('writingModal')">✕</button></div>
-  <div class="ot-tabs" style="grid-template-columns:repeat(3,1fr);">
+  <div class="card-hdr"><span id="wrModalTitle">✍️ 쓰기 과제 1 · 진로</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('writingModal')">✕</button></div>
+  <div class="ot-tabs" style="grid-template-columns:repeat(4,1fr);">
     <button type="button" class="ot-tab active" data-wr="rule" onclick="switchWrTab('rule')">주의사항</button>
-    <button type="button" class="ot-tab" data-wr="t1" onclick="switchWrTab('t1')">주제 1 개요</button>
-    <button type="button" class="ot-tab" data-wr="t2" onclick="switchWrTab('t2')">주제 2 개요</button>
+    <button type="button" class="ot-tab" data-wr="t1" onclick="switchWrTab('t1')">주제 1</button>
+    <button type="button" class="ot-tab" data-wr="t2" onclick="switchWrTab('t2')">주제 2</button>
+    <button type="button" class="ot-tab" data-wr="wg" onclick="switchWrTab('wg')">원고지</button>
   </div>
   <div id="wr-rule">
     <div class="ot-box"><strong>📌 3급 쓰기 필수 조건 4가지</strong><br>1. <strong>글자 수:</strong> 400자 ~ 600자 (공백 포함)<br>2. <strong>어휘·문법:</strong> 3급 어휘, 문법 <strong>7개 이상</strong> 사용<br>3. <strong>문체:</strong> <strong>문어체</strong>로 쓰기 (-다 / -ㄴ다 / -는다)<br>4. <strong>구성:</strong> <strong>처음 - 중간 - 끝</strong> 3단락 구성</div>
@@ -377,16 +387,89 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
     <div class="ot-warn"><strong>⚠️ 수정 방법 (매우 중요)</strong><br>• 틀린 글자에 줄을 긋거나(X) 화살표로 끼워 넣지 마세요.<br>• 반드시 <strong>수정펜(수정테이프)</strong>으로 깨끗하게 지우고 다시 쓰세요!</div>
   </div>
   <div id="wr-t1" class="hidden">
-    <div class="ot-box" style="background:var(--purple-soft);"><strong>📝 주제 1</strong><br>한국어 공부를 마치면 무슨 일을 하고 싶어요? 진로에 대해 써 보세요.</div>
-    <div class="ot-box"><strong>1. 처음 · 내가 하고 싶은 일 (100자)</strong><br>• 진로는 어떤 의미입니까?<br>• 미래에 하고 싶은 일은 무엇입니까?</div>
-    <div class="ot-box"><strong>2. 중간 · 이유와 준비 방법 (200~300자)</strong><br>• 왜 그 일을 하고 싶습니까?<br>• 그 일을 하면 어떨 것 같습니까?<br>• 어떤 능력과 조건이 필요합니까?</div>
-    <div class="ot-box"><strong>3. 끝 · 나의 계획 (100자)</strong><br>• 그것을 위해 무엇을 준비하고 있습니까?<br>• 앞으로 무엇을 준비해야 합니까?</div>
+    <div id="wr1-t1">
+      <div class="ot-box" style="background:var(--purple-soft);"><strong>📝 주제 1</strong><br>한국어 공부를 마치면 무슨 일을 하고 싶어요? 진로에 대해 써 보세요.</div>
+      <div class="ot-box"><strong>1. 처음 · 내가 하고 싶은 일 (100자)</strong><br>• 진로는 어떤 의미입니까?<br>• 미래에 하고 싶은 일은 무엇입니까?</div>
+      <div class="ot-box"><strong>2. 중간 · 이유와 준비 방법 (200~300자)</strong><br>• 왜 그 일을 하고 싶습니까?<br>• 그 일을 하면 어떨 것 같습니까?<br>• 어떤 능력과 조건이 필요합니까?</div>
+      <div class="ot-box"><strong>3. 끝 · 나의 계획 (100자)</strong><br>• 그것을 위해 무엇을 준비하고 있습니까?<br>• 앞으로 무엇을 준비해야 합니까?</div>
+    </div>
+    <div id="wr2-t1" class="hidden">
+      <div class="ot-box" style="background:var(--purple-soft);"><strong>📝 주제 1</strong><br>여러분이 미래에 살고 싶은 집에 대해서 쓰십시오.</div>
+      <div class="ot-box"><strong>1. 처음 · 내가 살고 있는 집 (100자)</strong><br>• 지금 어디에서 살고 있습니까?<br>• 그 집은 어떻습니까?<br>• 그 집은 마음에 듭니까?</div>
+      <div class="ot-box"><strong>2. 중간 · 살고 싶은 집 (200~300자)</strong><br>• 미래에 어디에서 살고 싶습니까?<br>• 어떤 집에서 살고 싶습니까?<br>• 누구와 같이 살고 싶습니까?</div>
+      <div class="ot-box"><strong>3. 끝 · 나의 계획 (100자)</strong><br>• 미래에 살고 싶은 집에서 무엇을 할 겁니까?<br>• 그 집에서 살기 위해서 지금 무엇을 해야 합니까?</div>
+    </div>
   </div>
   <div id="wr-t2" class="hidden">
-    <div class="ot-box" style="background:var(--pink-soft);"><strong>📝 주제 2</strong><br>진로를 선택할 때 가장 중요한 것은 뭐예요? 왜 그것이 가장 중요해요?</div>
-    <div class="ot-box"><strong>1. 처음 · 진로의 의미 (100자)</strong><br>• 진로는 어떤 의미입니까? <em>(진로라는 것은...)</em><br>• 진로를 잘 정하는 것이 왜 중요합니까?</div>
-    <div class="ot-box"><strong>2. 중간 · 진로를 선택할 때 중요한 것 (200~300자)</strong><br>• 진로를 선택할 때 무엇이 중요합니까?<br>• 왜 그것들이 중요합니까?<br>• 보기 <em>(예를 들어 / 예를 들면)</em></div>
-    <div class="ot-box"><strong>3. 끝 · 요약(要約) &amp; 나의 의견 (100자)</strong><br>• 앞에서 한 이야기를 요약 (나의 경험 X)<br>• <em>(지금까지 진로를 선택할 때 중요한 것에 대해 살펴 보았다. 진로를 선택할 때는...)</em></div>
+    <div id="wr1-t2">
+      <div class="ot-box" style="background:var(--pink-soft);"><strong>📝 주제 2</strong><br>진로를 선택할 때 가장 중요한 것은 뭐예요? 왜 그것이 가장 중요해요?</div>
+      <div class="ot-box"><strong>1. 처음 · 진로의 의미 (100자)</strong><br>• 진로는 어떤 의미입니까? <em>(진로라는 것은...)</em><br>• 진로를 잘 정하는 것이 왜 중요합니까?</div>
+      <div class="ot-box"><strong>2. 중간 · 진로를 선택할 때 중요한 것 (200~300자)</strong><br>• 진로를 선택할 때 무엇이 중요합니까?<br>• 왜 그것들이 중요합니까?<br>• 보기 <em>(예를 들어 / 예를 들면)</em></div>
+      <div class="ot-box"><strong>3. 끝 · 요약(要約) &amp; 나의 의견 (100자)</strong><br>• 앞에서 한 이야기를 요약 (나의 경험 X)<br>• <em>(지금까지 진로를 선택할 때 중요한 것에 대해 살펴 보았다. 진로를 선택할 때는...)</em></div>
+    </div>
+    <div id="wr2-t2" class="hidden">
+      <div class="ot-box" style="background:var(--pink-soft);"><strong>📝 주제 2</strong><br>현대인에게 집의 의미는 무엇입니까? 좋은 집은 어떤 집입니까?</div>
+      <div class="ot-box"><strong>1. 처음 · 집의 의미 (100자)</strong><br>• 현대인에게 집이란 무엇입니까? <em>(현대인에게 집은...)</em><br>• 집이 왜 중요합니까?</div>
+      <div class="ot-box"><strong>2. 중간 · 좋은 집의 조건 (200~300자)</strong><br>• 어떤 집이 좋은 집입니까?<br>• 왜 그런 집이 좋은 집입니까?<br>• 보기 <em>(예를 들면 / 예를 들어)</em></div>
+      <div class="ot-box"><strong>3. 끝 · 요약(要約, summary) &amp; 나의 의견 (100자)</strong><br>• 앞에서 한 이야기를 요약<br>• 나의 의견 (나의 경험 X)<br>• <em>(지금까지 현대인에게 집이 무엇인지에 대해 살펴 보았다. 좋은 집은...)</em></div>
+    </div>
+  </div>
+  <div id="wr-wg" class="hidden">
+    <div class="ot-box"><strong>1. 한 칸에 한 글자 (띄어쓰기도 한 칸)</strong><br>글자와 띄어쓰기 모두 한 칸씩 씁니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c sp"></span><span class="wg-c ">진</span><span class="wg-c ">로</span><span class="wg-c ">는</span><span class="wg-c sp"></span><span class="wg-c ">자</span><span class="wg-c ">신</span><span class="wg-c ">이</span><span class="wg-c sp"></span><span class="wg-c ">앞</span><span class="wg-c ">으</span><span class="wg-c ">로</span></div></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>2. 쉼표(,) · 마침표(.)도 한 칸! 다음 칸에 바로 쓰기</strong><br>쉼표·마침표 뒤에 빈칸을 두지 않고 <strong>바로 다음 칸</strong>에 글자를 씁니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c ">좋</span><span class="wg-c ">은</span><span class="wg-c ">지</span><span class="wg-c lb hl">,</span><span class="wg-c ">화</span><span class="wg-c ">를</span><span class="wg-c sp"></span><span class="wg-c ">같</span><span class="wg-c ">다</span><span class="wg-c lb hl">.</span><span class="wg-c ">내</span></div></div>
+        <div class="wg-line"><span class="wg-badge no">X</span><div class="wg-row bad"><span class="wg-c ">좋</span><span class="wg-c ">은</span><span class="wg-c ">지</span><span class="wg-c lb">,</span><span class="wg-c err"></span><span class="wg-c ">화</span><span class="wg-c ">를</span><span class="wg-c sp"></span><span class="wg-c ">같</span><span class="wg-c ">다</span><span class="wg-c lb">.</span><span class="wg-c err"></span><span class="wg-c ">내</span></div></div>
+      </div>
+    </div>
+    <div class="ot-warn"><strong>3. 쉼표(,) · 마침표(.)는 칸의 왼쪽 아래!</strong><br>마침표는 <strong>점(.)</strong>으로 씁니다. 동그라미(<strong>。</strong>)로 쓰면 안 됩니다!
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c ">다</span><span class="wg-c lb hl">.</span></div><span class="wg-badge no" style="margin-left:6px;">X</span><div class="wg-row bad"><span class="wg-c ">다</span><span class="wg-c err">。</span></div></div>
+      </div>
+    </div>
+    <div class="ot-warn"><strong>4. 첫 번째 칸에 쉼표(,) · 마침표(.) 금지</strong><br>줄이 바뀌었을 때 첫 번째 칸에 쉼표나 마침표를 쓰면 안 됩니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge no">X</span><div class="wg-row bad"><span class="wg-c lb err">.</span><span class="wg-c sp"></span><span class="wg-c sp"></span><span class="wg-c sp"></span><span class="wg-c sp"></span><span class="wg-c sp"></span><span class="wg-c sp"></span><span class="wg-c sp"></span></div></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>5. 마지막 칸에서 문장이 끝날 때</strong><br>마지막 글자와 마침표(.)를 <strong>같이 쓰거나</strong> 칸 <strong>밖에</strong> 써도 됩니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c ">시</span><span class="wg-c ">작</span><span class="wg-c ">한</span><span class="wg-c hl">다.</span></div><span class="wg-badge ok" style="margin-left:6px;">O</span><div class="wg-row"><span class="wg-c ">시</span><span class="wg-c ">작</span><span class="wg-c ">한</span><span class="wg-c ">다</span></div><span class="wg-out">.</span></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>6. 숫자는 한 칸에 두 개씩</strong><br>아라비아 숫자는 두 자리씩 한 칸에 넣습니다. (한 자리 숫자는 한 칸)
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c hl">13</span><span class="wg-c hl">98</span><span class="wg-c ">년</span><span class="wg-c ">에</span><span class="wg-c sp"></span><span class="wg-c sp"></span><span class="wg-c hl">9</span><span class="wg-c ">월</span><span class="wg-c sp"></span><span class="wg-c hl">25</span><span class="wg-c ">일</span></div></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>7. 영어 대문자는 1칸에 1개, 소문자는 1칸에 2개</strong><br>대문자(A, B, C)는 한 칸씩, 소문자(a, b, c)는 두 개씩 씁니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c sp"></span><span class="wg-c ">한</span><span class="wg-c ">국</span><span class="wg-c ">인</span><span class="wg-c ">은</span><span class="wg-c sp"></span><span class="wg-c hl">F</span><span class="wg-c hl">ig</span><span class="wg-c hl">ht</span><span class="wg-c hl">in</span><span class="wg-c hl">g</span><span class="wg-c ">을</span></div></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>8. 문단(paragraph, 文段, 段落) 시작은 두 번째 칸</strong><br>첫 번째 칸을 한 칸 비우고 두 번째 칸부터 시작합니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c hl"></span><span class="wg-c ">동</span><span class="wg-c ">아</span><span class="wg-c ">리</span><span class="wg-c sp"></span><span class="wg-c ">종</span><span class="wg-c ">류</span><span class="wg-c ">는</span></div></div>
+        <div class="wg-line"><span class="wg-badge no">X</span><div class="wg-row bad"><span class="wg-c err">동</span><span class="wg-c ">아</span><span class="wg-c ">리</span><span class="wg-c sp"></span><span class="wg-c ">종</span><span class="wg-c ">류</span><span class="wg-c ">는</span></div></div>
+        <div class="wg-line"><span class="wg-badge no">X</span><div class="wg-row bad"><span class="wg-c err"></span><span class="wg-c err"></span><span class="wg-c ">동</span><span class="wg-c ">아</span><span class="wg-c ">리</span><span class="wg-c sp"></span><span class="wg-c ">종</span><span class="wg-c ">류</span></div></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>9. 문단이 끝날 때까지 다음 줄은 첫 번째 칸부터</strong><br>같은 문단 안에서 줄이 바뀔 때는 <strong>첫 번째 칸</strong>부터 채워 씁니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">O</span><div class="wg-row"><span class="wg-c hl">사</span><span class="wg-c ">귈</span><span class="wg-c sp"></span><span class="wg-c ">수</span><span class="wg-c sp"></span><span class="wg-c ">있</span><span class="wg-c ">습</span><span class="wg-c ">니</span><span class="wg-c ">다</span><span class="wg-c lb">.</span></div></div>
+        <div class="wg-line"><span class="wg-badge no">X</span><div class="wg-row bad"><span class="wg-c err"></span><span class="wg-c ">사</span><span class="wg-c ">귈</span><span class="wg-c sp"></span><span class="wg-c ">수</span><span class="wg-c sp"></span><span class="wg-c ">있</span><span class="wg-c ">습</span><span class="wg-c ">니</span><span class="wg-c ">다</span></div></div>
+      </div>
+    </div>
+    <div class="ot-box"><strong>10. 문단을 바꿀 때는 다음 줄의 두 번째 칸부터</strong><br>새 문단(처음 → 중간 → 끝)을 시작할 때마다 다음 줄의 <strong>두 번째 칸</strong>에서 시작합니다.
+      <div class="wg-ex">
+        <div class="wg-line"><span class="wg-badge ok">1문단</span><div class="wg-row"><span class="wg-c hl"></span><span class="wg-c ">진</span><span class="wg-c ">로</span><span class="wg-c ">는</span><span class="wg-c sp"></span><span class="wg-c ">자</span><span class="wg-c ">신</span><span class="wg-c ">이</span><span class="wg-c ">…</span><span class="wg-c ">다</span><span class="wg-c lb">.</span></div></div>
+        <div class="wg-line"><span class="wg-badge ok">2문단</span><div class="wg-row"><span class="wg-c hl"></span><span class="wg-c ">적</span><span class="wg-c ">성</span><span class="wg-c ">을</span><span class="wg-c sp"></span><span class="wg-c ">알</span><span class="wg-c ">아</span><span class="wg-c ">보</span><span class="wg-c ">는</span><span class="wg-c ">…</span></div></div>
+      </div>
+    </div>
   </div>
 </div></div>
 
@@ -534,8 +617,8 @@ function getKstDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seo
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
 function openOtModal(){switchOtTab('sched');openModal('otModal')}
 function switchOtTab(tab){['sched','links','grade','rule'].forEach(t=>$('ot-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#otModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.ot===tab))}
-function openWritingModal(){switchWrTab('rule');openModal('writingModal')}
-function switchWrTab(tab){['rule','t1','t2'].forEach(t=>$('wr-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#writingModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.wr===tab))}
+function openWritingModal(n=1,tab='rule'){state._wrNum=n;$('wr1-t1').classList.toggle('hidden',n===2);$('wr2-t1').classList.toggle('hidden',n!==2);$('wr1-t2').classList.toggle('hidden',n===2);$('wr2-t2').classList.toggle('hidden',n!==2);switchWrTab(tab);openModal('writingModal')}
+function switchWrTab(tab){['rule','t1','t2','wg'].forEach(t=>$('wr-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#writingModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.wr===tab));$('wrModalTitle').textContent=tab==='wg'?'📝 원고지 사용법 (필수 10규칙)':(state._wrNum===2?'✍️ 쓰기 과제 2 · 살고 싶은 집':'✍️ 쓰기 과제 1 · 진로')}
 function parseMaybeArr(v){if(Array.isArray(v))return v;if(typeof v==='string'){try{const p=JSON.parse(v);if(Array.isArray(p))return p}catch(e){}}return null}
 
 async function init(){
