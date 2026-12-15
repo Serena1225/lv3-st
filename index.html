@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="vocab_data.js"></script>
+<script src="quiz_data.js"></script>
 <style>
 :root{--bg:#F8F7FC;--surface:#FFF;--surface2:#F3EFFA;--border:#E6DFEE;--brown:#4A2C2A;--brown-dark:#321C1B;--purple:#8B5CF6;--purple-dark:#6D28D9;--purple-soft:#EDE9FE;--pink:#EC4899;--pink-dark:#BE185D;--pink-soft:#FCE7F3;--text:#3A2221;--muted:#8C7D87;--danger:#EF4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -596,7 +597,7 @@ let state={
   user:JSON.parse(localStorage.getItem('skku3_user')||'null'),
   flashcards:JSON.parse(localStorage.getItem('skku3_fc')||'[]'),
   confidence:JSON.parse(localStorage.getItem('skku3_conf')||'{}'),
-  classNames:['F반','G반'],vocabQuizBank:[...DEFAULT_VOCAB_QUIZ],quizBank:[...DEFAULT_QUIZ],builderBank:[...DEFAULT_BUILDER],dialogueBank:[...DEFAULT_DIALOGUES],
+  classNames:['F반','G반'],vocabQuizBank:(typeof QUIZ_DATA!=='undefined'&&Array.isArray(QUIZ_DATA.vocab)&&QUIZ_DATA.vocab.length)?QUIZ_DATA.vocab:[...DEFAULT_VOCAB_QUIZ],quizBank:(typeof QUIZ_DATA!=='undefined'&&Array.isArray(QUIZ_DATA.quiz)&&QUIZ_DATA.quiz.length)?QUIZ_DATA.quiz:[...DEFAULT_QUIZ],builderBank:(typeof QUIZ_DATA!=='undefined'&&Array.isArray(QUIZ_DATA.builder)&&QUIZ_DATA.builder.length)?QUIZ_DATA.builder:[...DEFAULT_BUILDER],dialogueBank:(typeof QUIZ_DATA!=='undefined'&&Array.isArray(QUIZ_DATA.dialogue)&&QUIZ_DATA.dialogue.length)?QUIZ_DATA.dialogue:[...DEFAULT_DIALOGUES],
   classStats:{},topWrongs:[],topHards:[],pendingUsers:[],approvedUsers:[],
   regAvatar:AVATARS[0],todayLesson:1,vocabLesson:1,openGIdx:-1,
   quizMenu:'main',quizFilter:'L1',builderMenu:'main',builderFilter:'L1',dlgLesson:1,dlgIdx:0,
@@ -648,10 +649,13 @@ function applySheetResponse(res){
   if(!res||!res.ok)return false;
   const d=res.data||res;
   const cn=parseMaybeArr(d.classNames);if(cn&&cn.length>=2)state.classNames=cn;
-  const vb=parseMaybeArr(d.vocab);if(vb&&vb.length)state.vocabQuizBank=vb;
-  const qz=parseMaybeArr(d.quiz);if(qz&&qz.length)state.quizBank=qz;
-  const bd=parseMaybeArr(d.builder);if(bd&&bd.length)state.builderBank=bd;
-  const dl=parseMaybeArr(d.dialogue);if(dl&&dl.length)state.dialogueBank=dl;
+  const hasLocal=typeof QUIZ_DATA!=='undefined';
+  if(!hasLocal){
+    const vb=parseMaybeArr(d.vocab);if(vb&&vb.length)state.vocabQuizBank=vb;
+    const qz=parseMaybeArr(d.quiz);if(qz&&qz.length)state.quizBank=qz;
+    const bd=parseMaybeArr(d.builder);if(bd&&bd.length)state.builderBank=bd;
+    const dl=parseMaybeArr(d.dialogue);if(dl&&dl.length)state.dialogueBank=dl;
+  }
   if(res.classStats)state.classStats=res.classStats;
   if(Array.isArray(res.topWrongs))state.topWrongs=res.topWrongs;
   if(Array.isArray(res.topHards))state.topHards=res.topHards;
