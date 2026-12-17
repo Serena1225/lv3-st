@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="vocab_data.js"></script>
-<script src="quiz_data.js"></script>
+<script src="quiz_data.js?v=202612"></script>
 <style>
 :root{--bg:#F8F7FC;--surface:#FFF;--surface2:#F3EFFA;--border:#E6DFEE;--brown:#4A2C2A;--brown-dark:#321C1B;--purple:#8B5CF6;--purple-dark:#6D28D9;--purple-soft:#EDE9FE;--pink:#EC4899;--pink-dark:#BE185D;--pink-soft:#FCE7F3;--text:#3A2221;--muted:#8C7D87;--danger:#EF4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -332,6 +332,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
         <button type="button" class="btn btn-secondary btn-sm hidden" id="dlgListenBtn" style="padding:8px 10px;" onclick="playFullDialogue()">🔊</button>
         <button type="button" class="btn btn-secondary btn-sm" style="padding:8px 11px;white-space:nowrap;" onclick="nextDialogue()">NEXT →</button>
       </div>
+      <div style="font-size:12px;font-weight:900;color:var(--purple);margin-bottom:6px;" id="dlgCountTag"></div>
       <div class="chat-stage" id="chatStage"></div>
       <div class="chat-bank" id="chatBank"></div>
       <div style="display:flex;gap:10px;"><button type="button" class="btn btn-icon" onclick="resetDialogueOrder()">↺</button><button type="button" class="btn btn-pink" style="flex:1;" onclick="checkDialogue()">CHECK</button></div>
@@ -542,7 +543,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
     <div style="font-size:13px;font-weight:900;color:var(--purple);margin-bottom:8px;">1. AI 변형 문제 프롬프트 복사</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
       <select id="admTargetType"><option value="vocab">어휘 객관식</option><option value="quiz">문법·읽기 객관식</option><option value="builder">문장 만들기 배열</option><option value="dialogue">대화 순서 배열</option></select>
-      <select id="admCatSelect"><option value="간접화법-평서">간접화법-평서</option><option value="간접화법-의문">간접화법-의문</option><option value="간접화법-명령">간접화법-명령</option><option value="간접화법-청유">간접화법-청유</option><option value="간접화법-축약">간접화법-축약</option><option value="피동사">피동사</option><option value="사동사">사동사</option><option value="더니/았었더니">더니/았었더니</option><option value="대화빈칸">대화빈칸</option></select>
+      <select id="admCatSelect"><option value="간접화법-평서">간접화법-평서</option><option value="간접화법-의문">간접화법-의문</option><option value="간접화법-명령">간접화법-명령</option><option value="간접화법-청유">간접화법-청유</option><option value="간접화법-축약">간접화법-축약</option><option value="피동사">피동사</option><option value="사동사">사동사</option><option value="더니/았었더니">더니/았었더니</option></select>
     </div>
     <button type="button" class="btn btn-brown btn-sm btn-full" onclick="copyAiPrompt()">📋 AI 프롬프트 복사</button>
   </div>
@@ -565,7 +566,7 @@ const postGas=b=>fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plai
 const BUNCH_GOAL=35,BATTLE_GOAL=350;
 const AVATARS=['성균관대_33.jpg','성균관대_34.jpg','성균관대_35_2.jpg','성균관대_36_2.jpg','성균관대_37.jpg','성균관대_01_2.jpg','성균관대_02_2.jpg'];
 const LANGUAGES=[{code:'en',label:'English'},{code:'zh-CN',label:'中文'},{code:'ja',label:'日本語'},{code:'vi',label:'Tiếng Việt'},{code:'th',label:'ภาษาไทย'},{code:'mn',label:'Монгол'},{code:'my',label:'မြန်မာ'},{code:'ru',label:'Русский'},{code:'fr',label:'Français'},{code:'de',label:'Deutsch'},{code:'ko',label:'한국어'}];
-const HARD_CATS=['간접화법-평서','간접화법-의문','간접화법-명령','간접화법-청유','간접화법-축약','피동사','사동사','더니/았었더니','대화빈칸'];
+const HARD_CATS=['간접화법-평서','간접화법-의문','간접화법-명령','간접화법-청유','간접화법-축약','피동사','사동사','더니/았었더니'];
 function normalizeClass(c){const s=String(c||'').trim();if(/f/i.test(s))return'F반';if(/g/i.test(s))return'G반';if(/^[a-zA-Z]$/.test(s))return s.toUpperCase()+'반';return s||'F반'}
 function getLessonNum(v){const m=String(v??'').match(/\d+/);return m?Number(m[0]):0}
 
@@ -845,21 +846,21 @@ function renderQuizCards(){
   const finCnt=state.quizBank.filter(q=>getLessonNum(q.lesson)>=8&&getLessonNum(q.lesson)<=15).length;
   if(m==='main'){
     hdr.innerHTML=`<span>✅ 문법 학습 선택</span><span style="font-size:11px;color:var(--muted);">총 ${state.quizBank.length}문제</span>`;box.className='stack';
-    box.innerHTML=`<button type="button" class="cat-card" style="padding:16px 14px;" onclick="setQuizMenu('lesson')"><span class="cat-card-title" style="font-size:15px;">📘 과별 문법 학습 (1과 ~ 16과)</span><span class="cat-card-cnt">단원별로 골라서 복습하기 →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setQuizMenu('hard')"><span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 훈련</span><span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 · 대화빈칸 (${hardCnt}문제) →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setQuizMenu('exam')"><span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 시험 복습</span><span class="cat-card-cnt">중간(1~7과) · 기말(8~15과) · 전체 모의고사 →</span></button>`;return;
+    box.innerHTML=`<button type="button" class="cat-card" style="padding:16px 14px;" onclick="setQuizMenu('lesson')"><span class="cat-card-title" style="font-size:15px;">📘 과별 문법 학습 (1과 ~ 16과)</span><span class="cat-card-cnt">단원별로 골라서 복습하기 →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--pink);background:#FFF5FA;" onclick="setQuizMenu('hard')"><span class="cat-card-title" style="font-size:15px;color:var(--pink-dark);">🔥 어려운 문법 집중 훈련</span><span class="cat-card-cnt">간접화법 · 피동 · 사동 · 더니 (${hardCnt}문제) →</span></button><button type="button" class="cat-card" style="padding:16px 14px;border-color:var(--purple);background:#FAF8FF;" onclick="setQuizMenu('exam')"><span class="cat-card-title" style="font-size:15px;color:var(--purple-dark);">📝 중간 · 기말 시험 복습</span><span class="cat-card-cnt">중간(1~7과) · 기말(8~15과) · 전체 모의고사 →</span></button>`;return;
   }
   box.className='cat-card-grid';
   if(m==='lesson'){
     hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>📘 과별 문법 학습</span>`;
-    box.innerHTML=LESSONS.map(L=>`<button type="button" class="cat-card" onclick="state.quizFilter='L${L.id}';startQuiz(8);"><span class="cat-card-title">${L.id}과 · ${L.title}</span><span class="cat-card-cnt">${state.quizBank.filter(q=>getLessonNum(q.lesson)===L.id).length}문제 →</span></button>`).join('');
+    box.innerHTML=LESSONS.map(L=>`<button type="button" class="cat-card" onclick="state.quizFilter='L${L.id}';startQuiz(40);"><span class="cat-card-title">${L.id}과 · ${L.title}</span><span class="cat-card-cnt">${state.quizBank.filter(q=>getLessonNum(q.lesson)===L.id).length}문제 →</span></button>`).join('');
   }else if(m==='hard'){
     hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>🔥 어려운 문법 집중</span>`;
-    box.innerHTML=HARD_CATS.filter(c=>state.quizBank.some(q=>q.category===c)).map(c=>`<button type="button" class="cat-card" onclick="state.quizFilter='${c}';startQuiz(8);"><span class="cat-card-title">${c}</span><span class="cat-card-cnt">${state.quizBank.filter(q=>q.category===c).length}문제 →</span></button>`).join('');
+    box.innerHTML=HARD_CATS.filter(c=>state.quizBank.some(q=>q.category===c)).map(c=>`<button type="button" class="cat-card" onclick="state.quizFilter='${c}';startQuiz(40);"><span class="cat-card-title">${c}</span><span class="cat-card-cnt">${state.quizBank.filter(q=>q.category===c).length}문제 →</span></button>`).join('');
   }else if(m==='exam'){
     hdr.innerHTML=`<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px;" onclick="setQuizMenu('main')">← 카테고리</button><span>📝 중간 · 기말 시험 복습</span>`;box.className='stack';
-    box.innerHTML=`<button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='MID';startQuiz(12);"><span class="cat-card-title" style="font-size:14px;">📝 중간시험 복습 (1과 ~ 7과)</span><span class="cat-card-cnt">${midCnt}문제 중 12문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='FINAL';startQuiz(12);"><span class="cat-card-title" style="font-size:14px;">📝 기말시험 복습 (8과 ~ 15과)</span><span class="cat-card-cnt">${finCnt}문제 중 12문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="state.quizFilter='ALL';startQuiz(15);"><span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 모의고사 (1과 ~ 16과)</span><span class="cat-card-cnt">전체 ${state.quizBank.length}문제 중 15문제 랜덤 출제 →</span></button>`;
+    box.innerHTML=`<button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='MID';startQuiz(100);"><span class="cat-card-title" style="font-size:14px;">📝 중간시험 복습 (1과 ~ 7과)</span><span class="cat-card-cnt">${midCnt}문제 중 100문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;" onclick="state.quizFilter='FINAL';startQuiz(100);"><span class="cat-card-title" style="font-size:14px;">📝 기말시험 복습 (8과 ~ 15과)</span><span class="cat-card-cnt">${finCnt}문제 중 100문제 랜덤 출제 →</span></button><button type="button" class="cat-card" style="padding:15px 14px;border-color:var(--purple);background:var(--purple-soft);" onclick="state.quizFilter='ALL';startQuiz(15);"><span class="cat-card-title" style="font-size:14px;color:var(--purple-dark);">🔥 전체 범위 모의고사 (1과 ~ 16과)</span><span class="cat-card-cnt">전체 ${state.quizBank.length}문제 중 15문제 랜덤 출제 →</span></button>`;
   }
 }
-function startQuiz(lim=8){
+function startQuiz(lim=10){
   let p=state.quizBank;
   if(state.quizFilter==='MID')p=state.quizBank.filter(q=>getLessonNum(q.lesson)>=1&&getLessonNum(q.lesson)<=7);
   else if(state.quizFilter==='FINAL')p=state.quizBank.filter(q=>getLessonNum(q.lesson)>=8&&getLessonNum(q.lesson)<=15);
@@ -913,7 +914,7 @@ function nextQuizQuestion(){
     $('resScoreText').textContent=`${state.quizCorrect} / ${state.quizQueue.length} (${Math.round(r*100)}%)`;
     if(r>=.8){$('resPassMsg').style.color='var(--purple)';$('resPassMsg').textContent='PASS ✓ (80%+)';completeMission('quiz')}
     else{$('resPassMsg').style.color='var(--danger)';$('resPassMsg').textContent='80% 이상 달성 시 미션 완료!'}
-    $('wrongReviewList').innerHTML=state.quizWrongs.map(w=>`<div style="background:var(--surface2);padding:10px;border-radius:12px;margin-bottom:6px;font-size:12px;"><strong>Q.</strong> ${w.q}<br><strong style="color:var(--purple);">→ ${w.a}</strong></div>`).join('');
+    $('wrongReviewList').innerHTML=state.quizWrongs.map(w=>`<div style="background:var(--surface2);padding:10px;border-radius:12px;margin-bottom:6px;font-size:12px;white-space:pre-line;line-height:1.5;"><strong>Q.</strong> ${w.q}<br><strong style="color:var(--purple);">→ ${w.a}</strong></div>`).join('');
   }
 }
 function resetQuizUI(){$('quizActive').classList.add('hidden');$('quizResult').classList.add('hidden');$('quizSetup').classList.remove('hidden')}
@@ -948,7 +949,7 @@ function startBuilder(fv){
   else if(fv.startsWith('L')){const lid=Number(fv.slice(1));list=state.builderBank.filter(b=>getLessonNum(b.lesson)===lid)}
   else if(fv!=='ALL')list=state.builderBank.filter(b=>b.category===fv);
   if(!list.length){toast('이 범위에 등록된 문장이 없습니다.');return}
-  state.builderQueue=pickPrioritized(list,'b',10);state.builderQueue.forEach(b=>markSeen('b',b));state.builderIdx=0;
+  state.builderQueue=pickPrioritized(list,'b',20);state.builderQueue.forEach(b=>markSeen('b',b));state.builderIdx=0;
   $('builderSetup').classList.add('hidden');$('builderActive').classList.remove('hidden');renderSentenceBuilder();
 }
 function initDragBuilder(){
@@ -996,7 +997,7 @@ function nextSentence(){state.builderIdx++;renderSentenceBuilder()}
 function loadDialogue(){
   let list=state.dialogueBank.filter(d=>getLessonNum(d.lesson)===state.dlgLesson);if(!list.length)list=state.dialogueBank;
   if(state.dlgIdx>=list.length)state.dlgIdx=0;
-  const dlg=list[state.dlgIdx];state._curDlg=dlg;
+  const dlg=list[state.dlgIdx];state._curDlg=dlg;const dt=$('dlgCountTag');if(dt)dt.textContent=`${dlg.title||state.dlgLesson+'과 대화'} (${state.dlgIdx+1}/${list.length})`;
   $('dlgListenBtn').classList.add('hidden');$('dlgFeedback').classList.add('hidden');
   state.dlgSelected=[];state.dlgPool=dlg.lines.slice(1).map((ln,i)=>({id:i+1,...ln})).sort(()=>Math.random()-.5);renderDialogueUI();
 }
