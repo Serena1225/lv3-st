@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="vocab_data.js"></script>
-<script src="quiz_data.js?v=202612"></script>
+<script src="quiz_data.js?v=20261218"></script>
 <style>
 :root{--bg:#F8F7FC;--surface:#FFF;--surface2:#F3EFFA;--border:#E6DFEE;--brown:#4A2C2A;--brown-dark:#321C1B;--purple:#8B5CF6;--purple-dark:#6D28D9;--purple-soft:#EDE9FE;--pink:#EC4899;--pink-dark:#BE185D;--pink-soft:#FCE7F3;--text:#3A2221;--muted:#8C7D87;--danger:#EF4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -145,6 +145,34 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 .adm-box{padding:12px;border-radius:16px;margin-bottom:12px}.adm-t{font-size:12px;font-weight:900;margin-bottom:6px}
 .stack{display:flex;flex-direction:column;gap:10px}
 .wg-ex{margin-top:6px;display:flex;flex-direction:column;gap:5px}.wg-line{display:flex;align-items:center;gap:5px;overflow-x:auto;padding-bottom:2px}.wg-badge{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;flex-shrink:0}.wg-badge.ok{background:#EDE9FE;color:#6D28D9}.wg-badge.no{background:#FEE2E2;color:#DC2626}.wg-row{display:inline-flex;border:1.5px solid #8B5CF6;background:#FFF;border-radius:4px;flex-shrink:0}.wg-row.bad{border-color:#EF4444}.wg-c{width:23px;height:23px;border-right:1px solid #DDD6FE;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#3A2221;flex-shrink:0;position:relative}.wg-row.bad .wg-c{border-right-color:#FECACA}.wg-c:last-child{border-right:none}.wg-c.lb{align-items:flex-end;justify-content:flex-start;padding:0 0 1px 3px;font-size:13px;line-height:1}.wg-c.sp{background:#F5F3FF}.wg-c.hl{background:#EDE9FE;color:#6D28D9}.wg-c.err{background:#FEE2E2;color:#DC2626}.wg-out{font-size:13px;font-weight:900;color:#6D28D9;margin-left:1px;align-self:flex-end;line-height:1}
+.notice-board{padding:11px 12px}
+.nb-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.nb-title{font-size:14px;font-weight:900;color:var(--brown);display:flex;align-items:center;gap:6px}
+.nb-cnt{font-size:10.5px;font-weight:900;background:var(--purple-soft);color:var(--purple-dark);padding:2px 7px;border-radius:99px}
+.nb-toggle{font-size:11px;font-weight:800;color:var(--muted);padding:3px 8px;border-radius:8px;background:var(--surface2)}
+.nb-tabs{display:flex;gap:5px;margin-bottom:8px;overflow-x:auto;padding-bottom:2px}
+.nb-tab{padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:800;color:var(--muted);background:var(--surface2);border:1.5px solid transparent;white-space:nowrap}
+.nb-tab.active{background:var(--purple);color:#FFF}
+.nb-list{display:flex;flex-direction:column;gap:6px}
+.nb-item{width:100%;text-align:left;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;background:#FAF9FE;border:1.5px solid var(--border);transition:transform .08s,border-color .12s}
+.nb-item:active{transform:translateY(1px);border-color:var(--purple)}
+.nb-badge{font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;flex-shrink:0;letter-spacing:-.2px}
+.nb-badge.info{background:#EDE9FE;color:#6D28D9}
+.nb-badge.sched{background:#D1FAE5;color:#047857}
+.nb-badge.speak{background:#FCE7F3;color:#BE185D}
+.nb-badge.write{background:#FEF3C7;color:#B45309}
+.nb-badge.rule{background:#E0E7FF;color:#4338CA}
+.nb-body{flex:1;min-width:0}
+.nb-t1{font-size:13px;font-weight:900;color:var(--brown);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-t2{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb-arr{font-size:16px;font-weight:900;color:var(--muted);flex-shrink:0}
+.ban-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.ban-chip{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#FFF;color:#DC2626;border:1.5px solid #FCA5A5}
+.sp-sheet{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;background:#FFF;border-radius:10px;overflow:hidden}
+.sp-sheet th,.sp-sheet td{border:1px solid var(--border);padding:8px 9px;text-align:left;vertical-align:top;line-height:1.5}
+.sp-sheet th{width:76px;background:var(--purple-soft);color:var(--purple-dark);font-weight:900;text-align:center}
+.ppt-step{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:11px;background:#FFF;border:1.5px solid var(--border);margin-top:6px;font-size:12px;line-height:1.45}
+.ppt-num{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:7px;background:var(--purple);color:#FFF;flex-shrink:0;margin-top:1px}
 </style>
 </head>
 <body>
@@ -205,28 +233,52 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
       <div class="battle-sides"><span class="side-tag" id="sideC1">F반 0🍇 (50%)</span><span class="side-tag c2" id="sideC2">G반 0🍇 (50%)</span></div>
     </div>
 
-    <button type="button" class="ot-entry-card" onclick="openOtModal()">
-      <div><div class="ot-t1" style="color:var(--purple-dark);">📋 2026-4학기 3급 오리엔테이션</div><div class="ot-t2">시험 일정 · 수업 시간 · MP3/GLS · 출석/학사 규정</div></div>
-      <span class="ot-go" style="color:var(--pink);">보기 →</span>
-    </button>
-
-    <button type="button" class="ot-entry-card sched" onclick="openModal('schedModal')">
-      <div><div class="ot-t1" style="color:#065F46;">📅 2026-4학기 3급 수업 진도표</div><div class="ot-t2">단원 진도 · 발표 · 중간/기말시험 · 휴일 일정</div></div>
-      <span class="ot-go" style="color:#059669;">보기 →</span>
-    </button>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-      <button type="button" class="ot-entry-card writ" style="margin-bottom:0;padding:10px 11px;" onclick="openWritingModal(1)">
-        <div><div class="ot-t1" style="color:#B45309;font-size:12.5px;">✍️ 쓰기 1 · 진로</div><div class="ot-t2" style="font-size:10.5px;">주의사항 · 주제 1·2 개요</div></div>
-      </button>
-      <button type="button" class="ot-entry-card writ" style="margin-bottom:0;padding:10px 11px;border-color:#EC4899;background:linear-gradient(135deg,#FDF2F8 0%,#FFFBEB 100%);box-shadow:0 3px 0 #FCE7F3;" onclick="openWritingModal(2)">
-        <div><div class="ot-t1" style="color:var(--pink-dark);font-size:12.5px;">✍️ 쓰기 2 · 살고 싶은 집</div><div class="ot-t2" style="font-size:10.5px;">주의사항 · 주제 1·2 개요</div></div>
-      </button>
+    <div class="card notice-board">
+      <div class="nb-hdr">
+        <div class="nb-title">📢 학생 안내 사항 <span class="nb-cnt" id="nbCountBadge">6</span></div>
+        <button type="button" class="nb-toggle" id="nbToggleBtn" onclick="toggleNoticeBoard()">접기 ▲</button>
+      </div>
+      <div id="nbBodyWrap">
+        <div class="nb-tabs" id="nbTabs">
+          <button type="button" class="nb-tab active" data-nb="all" onclick="filterNotices('all')">전체</button>
+          <button type="button" class="nb-tab" data-nb="학사" onclick="filterNotices('학사')">학사·일정</button>
+          <button type="button" class="nb-tab" data-nb="말하기" onclick="filterNotices('말하기')">말하기 발표</button>
+          <button type="button" class="nb-tab" data-nb="쓰기" onclick="filterNotices('쓰기')">쓰기·원고지</button>
+        </div>
+        <div class="nb-list" id="nbList">
+          <button type="button" class="nb-item" data-cat="학사" onclick="openOtModal()">
+            <span class="nb-badge info">공지</span>
+            <div class="nb-body"><div class="nb-t1">📋 3급 오리엔테이션 안내</div><div class="nb-t2">시험 일정 · 수업 시간 · MP3/GLS · 출석/학사 규정</div></div>
+            <span class="nb-arr">›</span>
+          </button>
+          <button type="button" class="nb-item" data-cat="학사" onclick="openModal('schedModal')">
+            <span class="nb-badge sched">일정</span>
+            <div class="nb-body"><div class="nb-t1">📅 3급 수업 진도표</div><div class="nb-t2">단원 진도 · 발표 · 중간/기말시험 · 휴일 일정</div></div>
+            <span class="nb-arr">›</span>
+          </button>
+          <button type="button" class="nb-item" data-cat="말하기" onclick="openSpeechModal()">
+            <span class="nb-badge speak">발표</span>
+            <div class="nb-body"><div class="nb-t1">🎤 말하기 과제 1 · 최고의 음식 발표 안내</div><div class="nb-t2">제출 일정 · 금지 음식 · 시작/마무리 · 발표지/PPT 예시</div></div>
+            <span class="nb-arr">›</span>
+          </button>
+          <button type="button" class="nb-item" data-cat="쓰기" onclick="openWritingModal(1)">
+            <span class="nb-badge write">쓰기1</span>
+            <div class="nb-body"><div class="nb-t1">✍️ 쓰기 과제 1 · 진로</div><div class="nb-t2">필수 조건 4가지 · 주의사항 · 주제 1·2 개요</div></div>
+            <span class="nb-arr">›</span>
+          </button>
+          <button type="button" class="nb-item" data-cat="쓰기" onclick="openWritingModal(2)">
+            <span class="nb-badge write">쓰기2</span>
+            <div class="nb-body"><div class="nb-t1">✍️ 쓰기 과제 2 · 살고 싶은 집</div><div class="nb-t2">필수 조건 4가지 · 주의사항 · 주제 1·2 개요</div></div>
+            <span class="nb-arr">›</span>
+          </button>
+          <button type="button" class="nb-item" data-cat="쓰기" onclick="openWritingModal(1,'wg')">
+            <span class="nb-badge rule">필수</span>
+            <div class="nb-body"><div class="nb-t1">📝 원고지 사용법 (필수 10규칙)</div><div class="nb-t2">한 칸 쓰기 · 쉼표/마침표 위치 · 숫자/영어 · 문단 들여쓰기</div></div>
+            <span class="nb-arr">›</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <button type="button" class="ot-entry-card" style="border-color:#6366F1;background:linear-gradient(135deg,#EEF2FF 0%,#F5F3FF 100%);box-shadow:0 3px 0 #E0E7FF;" onclick="openWritingModal(1,'wg')">
-      <div><div class="ot-t1" style="color:#4338CA;">📝 원고지 사용법 (필수 10규칙 · 예시)</div><div class="ot-t2">한 칸 쓰기 · 쉼표/마침표 위치 · 숫자/영어 · 문단 들여쓰기</div></div>
-      <span class="ot-go" style="color:#4F46E5;">보기 →</span>
-    </button>
 
     <div class="card">
       <div class="lesson-bar">
@@ -353,7 +405,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 </nav>
 
 <div id="schedModal" class="modal-bg" onclick="if(event.target===this)closeModal('schedModal')"><div class="modal-card">
-  <div class="card-hdr"><span>📅 2026년 4학기 3급 수업 진도표</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('schedModal')">✕</button></div>
+  <div class="card-hdr"><span>📅 3급 수업 진도표</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('schedModal')">✕</button></div>
   <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:8px;">[오전반] 1교시 9:00 / 2교시 10:00 / 3교시 11:00 / 4교시 12:00 (각 50분)</div>
   <table class="sched-tbl">
     <thead><tr><th>주</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead>
@@ -475,8 +527,69 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
   </div>
 </div></div>
 
+<div id="speechModal" class="modal-bg" onclick="if(event.target===this)closeModal('speechModal')"><div class="modal-card">
+  <div class="card-hdr"><span>🎤 말하기 과제 1 · “최고의 음식” 발표 안내</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('speechModal')">✕</button></div>
+  <div class="ot-tabs">
+    <button type="button" class="ot-tab active" data-sp="info" onclick="switchSpTab('info')">안내·제출</button>
+    <button type="button" class="ot-tab" data-sp="rule" onclick="switchSpTab('rule')">주의사항</button>
+    <button type="button" class="ot-tab" data-sp="sheet" onclick="switchSpTab('sheet')">발표지 예시</button>
+    <button type="button" class="ot-tab" data-sp="ppt" onclick="switchSpTab('ppt')">PPT 예시</button>
+  </div>
+  <div id="sp-info">
+    <div class="ot-box" style="background:var(--purple-soft);"><strong>🍽️ “나의 최고의 음식”을 소개해 봅시다!</strong><br>1. 소개하고 싶은 음식을 선택하세요.<br>2. 이 음식에 대해서 간단히 소개해야 합니다.<br>3. 이 음식의 재료, 만드는 방법을 소개해야 합니다.<br>4. 발표 내용을 PPT로 만들어서 발표합니다.</div>
+    <div class="ot-box"><strong>📅 발표 및 제출 일정</strong><br>• <strong>발표 날짜:</strong> 12월 23일(수)<br>• <strong>발표지 제출:</strong> 12월 23일(수) <em>(발표하기 전에 제출)</em><br>• <strong>발표 PPT 제출:</strong> <strong>12월 22일(화) 오후 6시까지</strong>, SKKU Online 업로드
+      <div style="margin-top:8px;"><a href="https://online.skku.edu" target="_blank" class="btn btn-pink btn-sm btn-full">🌐 SKKU Online 바로가기</a></div>
+    </div>
+    <div class="ot-box"><strong>📁 발표 PPT 파일 이름 규칙</strong><br>형식: <strong>3N반 김성균(자기 이름)요리</strong>
+      <div class="wg-ex" style="margin-top:7px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span class="wg-badge ok">O</span><strong>3N반 김성균 요리.pptx</strong></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#DC2626;"><span class="wg-badge no">X</span><span>演示文稿 / xxxx-45 / 流行紹介 / ADFA9609-...</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="sp-rule" class="hidden">
+    <div class="ot-box"><strong>📌 발표 주의사항 7가지</strong><br>1. 발표하기 전에 <strong>“발표지”</strong>를 내세요.<br>2. 발표문을 <strong>보고 읽지 마세요.</strong><br>3. 인터넷에서 본 것과 <strong>똑같이 쓰면 안 됩니다.</strong><br>4. <strong>고향 음식 · 한국 음식 · 다른 나라 음식</strong> 모두 다 괜찮습니다.<br>5. <strong>학생마다 다른 음식</strong>을 발표해야 합니다.<br>6. <strong>5분 정도</strong> 발표하면 됩니다.<br>7. <strong>발표문을 PPT에 쓰지 마세요.</strong></div>
+    <div class="ot-warn"><strong>🚫 발표할 수 없어요! (선택 금지 음식)</strong>
+      <div class="ban-chips">
+        <span class="ban-chip">라면</span>
+        <span class="ban-chip">인스턴트 마라탕</span>
+        <span class="ban-chip">밀크티</span>
+        <span class="ban-chip">김치</span>
+        <span class="ban-chip">삼겹살</span>
+        <span class="ban-chip">토마토계란볶음</span>
+      </div>
+    </div>
+    <div class="ot-box" style="background:var(--purple-soft);"><strong>🗣️ 발표 시작할 때</strong> <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="speakKo('안녕하세요, 제가 오늘 발표할 내용은 최고의 음식입니다. 지금부터 제 발표를 시작하겠습니다.')">🔊 듣기</button><br>“안녕하세요, 제가 오늘 발표할 내용은 <strong>‘○○○’</strong>입니다.<br>지금부터 제 발표를 시작하겠습니다.”</div>
+    <div class="ot-box" style="background:var(--pink-soft);"><strong>👋 발표 마칠 때</strong> <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:11px;margin-left:4px;" onclick="speakKo('저의 발표는 여기까지입니다. 들어 주셔서 감사합니다.')">🔊 듣기</button><br>“저의 발표는 여기까지입니다.<br>들어 주셔서 감사합니다.”</div>
+  </div>
+  <div id="sp-sheet" class="hidden">
+    <div class="ot-warn" style="margin-bottom:8px;"><strong>※ 예시 안내:</strong> 아래 ‘토마토 계란 볶음’은 발표지 작성 예시입니다. 실제 발표 메뉴로는 선택할 수 없어요!</div>
+    <div class="ot-box" style="padding:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong>♣ &lt; 토마토 계란 볶음 &gt; 발표지 예시</strong><button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:11px;" onclick="speakKo('토마토 계란 볶음. 가족들과 식사할 때 밥과 함께 먹는 음식이다. 모든 사람이 쉽게 만들 수 있고 즐겨 먹는 음식이다. 요즘은 다른 나라에서도 많이 먹는 편이다.')">🔊 듣기</button></div>
+      <table class="sp-sheet">
+        <tr><th>음식 소개</th><td>가족들과 식사할 때 밥과 함께 먹는 음식이다. 모든 사람이 쉽게 만들 수 있고 즐겨 먹는 음식이다. 요즘은 다른 나라에서도 많이 먹는 편이다.</td></tr>
+        <tr><th>음식 재료</th><td>토마토, 계란, 설탕, 소금, 파, 마늘, 기름</td></tr>
+        <tr><th>만드는<br>방법</th><td>1. 냄비에 물을 넣어서 끓인다.<br>2. 물이 끓으면 토마토를 넣고 데친다.<br>3. 데친 토마토를 썬다.<br>4. 작은 그릇에 계란과 소금을 조금 넣고 푼다.<br>5. 프라이팬에 기름을 넣는다.<br>6. 프라이팬이 뜨거워지면 계란을 넣고 젓는다.<br>7. 계란이 조금 익으면 토마토를 넣고 볶는다.<br>8. 잠시 후에 불을 끄고 파를 뿌린다.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div id="sp-ppt" class="hidden">
+    <div class="ot-warn" style="margin-bottom:8px;"><strong>⚠️ PPT 작성 핵심:</strong> 긴 발표문을 그대로 쓰지 말고, <strong>큰 음식 사진 + 짧은 핵심어</strong>로 구성하세요!</div>
+    <div class="ot-box"><strong>🖥️ PPT 슬라이드 구성 예시 (토마토계란볶음)</strong>
+      <div class="ppt-step"><span class="ppt-num">표지</span><div><strong>음식 사진 + 음식 이름</strong><br><span style="color:var(--muted);">예: 토마토계란볶음</span></div></div>
+      <div class="ppt-step"><span class="ppt-num">소개</span><div><strong>음식 소개 (핵심 키워드)</strong><br>• 이 음식을 먹는 날<br>• 이 음식을 많이 먹는 사람 (좋아하는 사람)<br>• 이 음식을 먹는 장소</div></div>
+      <div class="ppt-step"><span class="ppt-num">재료</span><div><strong>필요한 재료 · 양념 사진 + 이름 표시</strong><br><span style="color:var(--muted);">토마토 · 계란 · 마늘 · 파 · 소금 · 설탕 · 기름</span></div></div>
+      <div class="ppt-step"><span class="ppt-num">방법 1</span><div><strong>재료 손질 사진</strong><br>끓는 물에 토마토를 데치고 썰기</div></div>
+      <div class="ppt-step"><span class="ppt-num">방법 2</span><div><strong>계란 준비 사진</strong><br>계란에 소금을 넣고 젓는다.</div></div>
+      <div class="ppt-step"><span class="ppt-num">방법 3</span><div><strong>계란 볶기 사진</strong><br>냄비에 기름을 넣고 불을 강하게 가열해 계란을 볶아 덜어 낸다.</div></div>
+      <div class="ppt-step"><span class="ppt-num">방법 4</span><div><strong>함께 볶아 완성하기 사진</strong><br>중불로 기름을 가열한 뒤 마늘·파·토마토를 넣고 볶는다. 토마토에서 물이 나오면 설탕·소금·볶은 계란을 넣고 참기름을 뿌려 잘 볶는다.</div></div>
+      <div class="ppt-step"><span class="ppt-num">끝</span><div><strong>완성 사진 + “감사합니다”</strong></div></div>
+    </div>
+  </div>
+</div></div>
+
 <div id="otModal" class="modal-bg" onclick="if(event.target===this)closeModal('otModal')"><div class="modal-card">
-  <div class="card-hdr"><span>📋 2026-4학기 3급 오리엔테이션</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('otModal')">✕</button></div>
+  <div class="card-hdr"><span>📋 3급 오리엔테이션 안내</span><button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('otModal')">✕</button></div>
   <div class="ot-tabs">
     <button type="button" class="ot-tab active" data-ot="sched" onclick="switchOtTab('sched')">일정·시간</button>
     <button type="button" class="ot-tab" data-ot="links" onclick="switchOtTab('links')">링크·앱</button>
@@ -484,10 +597,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
     <button type="button" class="ot-tab" data-ot="rule" onclick="switchOtTab('rule')">유급·제적</button>
   </div>
   <div id="ot-sched">
-    <div class="ot-box"><strong>📅 2026학년도 4학기 일정</strong><br>• 기간: 2026. 12. 2.(수) ~ 2027. 2. 17.(수)<br>• 대상: 성균어학원 한국어학당 3급 전체 (오전반)</div>
+    <div class="ot-box"><strong>📅 학기 일정</strong><br>• 기간: 12. 2.(수) ~ 2. 17.(수)<br>• 대상: 성균어학원 한국어학당 3급 전체 (오전반)</div>
     <div class="ot-box"><strong>⏰ 정규 수업 시간</strong><br>• 1교시 09:00~09:50 / 2교시 10:00~10:50 (문법영역)<br>• 3교시 11:00~11:50 / 4교시 12:00~12:50 (회화영역)</div>
     <div class="ot-box"><strong>📝 주요 시험 및 행사</strong><br>• <strong>중간시험</strong>: 1/6(수) 문법·쓰기, 1/7(목) 듣기·말하기<br>• <strong>현장학습</strong>: 1/8(금)<br>• <strong>기말시험</strong>: 2/12(금) 문법, 2/15(월) 쓰기·듣기, 2/16(화) 말하기<br>• <strong>재시험</strong>: 2/19(금)</div>
-    <div class="ot-box"><strong>🏖️ 휴일 안내</strong><br>• 성균어학원 휴일: 2026. 12. 31.(목), 2027. 2. 5.(금)<br>• 설날 연휴: 2027. 2. 8.(월) ~ 2. 9.(화)</div>
+    <div class="ot-box"><strong>🏖️ 휴일 안내</strong><br>• 성균어학원 휴일: 12. 31.(목), 2. 5.(금)<br>• 설날 연휴: 2. 8.(월) ~ 2. 9.(화)</div>
   </div>
   <div id="ot-links" class="hidden">
     <div class="ot-box"><strong>📚 3급 교재 &amp; MP3</strong><br>• 성균 한국어 3 (어휘·문법 / 듣기·말하기·읽기·쓰기)<div class="ot-link-grid"><a href="https://hawoopub01.cafe24.com/ebook/sungkyun_mp3_ebook/index.html" target="_blank" class="btn btn-primary btn-sm">🎧 교재 MP3</a><a href="https://ebook.kyobobook.co.kr" target="_blank" class="btn btn-secondary btn-sm">📱 교보 e-book</a><a href="http://ridibooks.com" target="_blank" class="btn btn-secondary btn-sm">📱 리디 e-book</a></div></div>
@@ -617,6 +730,19 @@ function pickPrioritized(pool,t,limit){
 }
 function getKstDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date())}
 function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
+function filterNotices(cat){
+  document.querySelectorAll('#nbTabs .nb-tab').forEach(b=>b.classList.toggle('active',b.dataset.nb===cat));
+  let vis=0;
+  document.querySelectorAll('#nbList .nb-item').forEach(el=>{const show=(cat==='all'||el.dataset.cat===cat);el.classList.toggle('hidden',!show);if(show)vis++});
+  const cnt=$('nbCountBadge');if(cnt)cnt.textContent=vis;
+}
+function toggleNoticeBoard(){
+  const w=$('nbBodyWrap'),b=$('nbToggleBtn');if(!w||!b)return;
+  const fold=!w.classList.contains('hidden');
+  w.classList.toggle('hidden',fold);b.textContent=fold?'펼치기 ▼':'접기 ▲';
+}
+function openSpeechModal(tab='info'){switchSpTab(tab);openModal('speechModal')}
+function switchSpTab(tab){['info','rule','sheet','ppt'].forEach(t=>$('sp-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#speechModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.sp===tab))}
 function openOtModal(){switchOtTab('sched');openModal('otModal')}
 function switchOtTab(tab){['sched','links','grade','rule'].forEach(t=>$('ot-'+t).classList.toggle('hidden',t!==tab));document.querySelectorAll('#otModal .ot-tab').forEach(b=>b.classList.toggle('active',b.dataset.ot===tab))}
 function openWritingModal(n=1,tab='rule'){state._wrNum=n;$('wr1-t1').classList.toggle('hidden',n===2);$('wr2-t1').classList.toggle('hidden',n!==2);$('wr1-t2').classList.toggle('hidden',n===2);$('wr2-t2').classList.toggle('hidden',n!==2);switchWrTab(tab);openModal('writingModal')}
@@ -873,7 +999,7 @@ function startQuiz(lim=10){
 }
 function renderQuizQ(){
   const q=state.quizQueue[state.quizIdx];
-  $('quizSectionTag').textContent=`${q.lesson}과 · ${q.category||'문법'}`;
+  const examLabels={MID:'📝 중간시험 복습',FINAL:'📝 기말시험 복습',ALL:'🔥 전체 범위 모의고사'};$('quizSectionTag').textContent=examLabels[state.quizFilter]||`${q.lesson}과 · ${q.category||'문법'}`;
   $('quizCounter').textContent=`${state.quizIdx+1} / ${state.quizQueue.length}`;
   $('quizProgress').style.width=`${((state.quizIdx+1)/state.quizQueue.length)*100}%`;
   const p=$('quizPassage');if(q.passage){$('quizPassageText').textContent=q.passage;p.classList.remove('hidden')}else p.classList.add('hidden');
@@ -893,12 +1019,12 @@ async function pickOpt(idx){
   state.quizAnswered[state.quizIdx]=idx;
   const q=state.quizQueue[state.quizIdx];document.querySelectorAll('#quizOptions .opt-btn').forEach(b=>b.disabled=true);
   const fb=$('quizFeedback');fb.classList.remove('hidden','ok','no');const expId='exp_'+Date.now();
-  if(idx===q.answer){$('opt_'+idx).classList.add('correct');state.quizCorrect++;fb.classList.add('ok');fb.innerHTML=`⭕ <span id="${expId}">...</span>`}
+  const revTag=['MID','FINAL','ALL'].includes(state.quizFilter)?` <span style="font-size:11px;opacity:.75;">[${q.lesson}과 · ${q.category||'문법'}]</span>`:'';if(idx===q.answer){$('opt_'+idx).classList.add('correct');state.quizCorrect++;fb.classList.add('ok');fb.innerHTML=`⭕${revTag} <span id="${expId}">...</span>`}
   else{
     $('opt_'+idx).classList.add('wrong');$('opt_'+q.answer).classList.add('correct');
     state.quizWrongs.push({q:q.question,a:q.options[q.answer]});
     logStatToSheet('logWrong',`q_${q.lesson}_${q.category}`,`[${q.lesson}과/${q.category}] ${q.question.slice(0,22)}...`);
-    fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ <strong>${q.options[q.answer]}</strong><br><span id="${expId}">...</span></div></div>`;
+    fb.classList.add('no');fb.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><img src="성균관대_03.jpg" style="width:40px;height:40px;object-fit:contain;"><div>❌ <strong>${q.options[q.answer]}</strong>${revTag}<br><span id="${expId}">...</span></div></div>`;
   }
   const translated=await getLocalizedExp(q.explanation||'');const expEl=$(expId);if(expEl)expEl.textContent=translated;
 }
@@ -965,7 +1091,7 @@ function renderSentenceBuilder(){
   if(state.builderIdx>=state.builderQueue.length)state.builderIdx=0;
   const item=state.builderQueue[state.builderIdx];state._item=item;
   $('builderCounter').textContent=`CLEAR ${state.builderCorrect}/3`;
-  $('builderGrammarTag').textContent=`${item.lesson}과 · ${item.category||'문장'}`;
+  const bExamLabels={MID:'📝 중간시험 범위',FINAL:'📝 기말시험 범위',ALL:'🔥 전체 범위 랜덤'};$('builderGrammarTag').textContent=bExamLabels[state.builderFilter]||`${item.lesson}과 · ${item.category||'문장'}`;
   $('builderPromptText').innerHTML=item.prompt.replace(/\(\s*\)/g,'<span class="blank-box"></span>');
   state._tokens=[...item.tokens,...(item.dist||[])].map((t,i)=>({id:i,text:t})).sort(()=>Math.random()-.5);
   $('answerZone').innerHTML='';
